@@ -1,0 +1,156 @@
+/* Isolated Styles for Luxury Royal Invitation Card (#invitation) */
+
+.inv-card-section {
+  --inv-ivory: #FBF8EF;
+  --inv-champagne: #F5EBDD;
+  --inv-gold: #98713B;
+  --inv-gold-light: #D6B170;
+  --inv-bronze: #80603C;
+  --inv-burgundy: #713B48;
+  --inv-plum: #59404F;
+  --inv-rose: #D8B4B0;
+  --inv-sage: #A6A88C;
+}
+
+.inv-card-surface {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(251, 248, 239, 0.98) 0%, transparent 55%),
+    radial-gradient(circle at 15% 12%, rgba(216, 180, 176, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 85% 88%, rgba(166, 168, 140, 0.14) 0%, transparent 42%),
+    linear-gradient(180deg, #FBF8EF 0%, #F7EFE2 52%, #F5EBDD 100%);
+  box-shadow:
+    0 26px 64px rgba(89, 64, 79, 0.12),
+    0 8px 24px rgba(152, 113, 59, 0.10),
+    inset 0 0 42px rgba(152, 113, 59, 0.08);
+}
+
+.inv-paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+.inv-couple-script {
+  font-family: "Great Vibes", var(--font-script), cursive;
+}
+
+.inv-couple-gold-hover {
+  background: linear-gradient(
+    115deg,
+    #59404F 0%,
+    #713B48 32%,
+    #98713B 50%,
+    #713B48 68%,
+    #59404F 100%
+  );
+  background-size: 220% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 0.85s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+}
+
+.inv-couple-trigger:hover .inv-couple-gold-hover,
+.inv-couple-trigger:focus-visible .inv-couple-gold-hover {
+  background-position: 100% 50%;
+  transform: translateY(-2px);
+  filter: drop-shadow(0 4px 10px rgba(152, 113, 59, 0.24));
+}
+
+@keyframes invLeafSway {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(2.6deg) translateY(-2px);
+  }
+}
+
+@keyframes invFloralBreathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2px, -3px, 0) scale(1.015);
+  }
+}
+
+@keyframes invGoldSweep {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(230%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes invPetalDrift {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(var(--petal-drift-x, 18px), var(--petal-mid-y, 90px), 0) rotate(var(--petal-rot, 65deg));
+    opacity: 0.52;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(var(--petal-end-x, -12px), var(--petal-end-y, 190px), 0) rotate(var(--petal-end-rot, 140deg));
+    opacity: 0;
+  }
+}
+
+@keyframes invPendantSway {
+  0%, 100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+.inv-leaf-sway {
+  transform-origin: center;
+  animation: invLeafSway 6.5s ease-in-out infinite;
+}
+
+.inv-floral-auto-breathe {
+  animation: invFloralBreathe 8s ease-in-out infinite;
+}
+
+.inv-light-sweep-run {
+  opacity: 0;
+  animation: invGoldSweep 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+}
+
+.inv-pendant-sway {
+  transform-origin: top center;
+  animation: invPendantSway 5.5s ease-in-out infinite;
+}
+
+.inv-petal-item {
+  animation: invPetalDrift var(--petal-dur, 12s) ease-in-out var(--petal-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-leaf-sway,
+  .inv-floral-auto-breathe,
+  .inv-light-sweep-run,
+  .inv-pendant-sway,
+  .inv-petal-item {
+    animation: none !important;
+  }
+}

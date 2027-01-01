@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf4eb;
+  --color-ivory: #fffdf8;
+  --color-champagne: #e9d9c4;
+  --color-sage-door: #aebca1;
+  --color-sage-deep: #7b8e6e;
+  --color-olive-frame: #86985e;
+  --color-rose: #d9a09f;
+  --color-gold: #b69054;
+  --color-ink: #4a3d36;
+  --color-ink-muted: #7a6b62;
+
+  --font-script: "Alex Brush", cursive;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root,
+[data-theme="royal_gold"] {
+  --site-bg: linear-gradient(180deg, #fdf8ee 0%, #f4e6cc 48%, #ead6b3 100%);
+  --door-bg: linear-gradient(155deg, #f3e2c3 0%, #dec08e 52%, #c49b59 100%);
+  --ribbon-fill: #f1dfbe;
+  --pill-tint: #f6e9cf;
+}
+
+[data-theme="emerald"] {
+  --site-bg: linear-gradient(180deg, #faf6ee 0%, #efe8da 48%, #e5ece2 100%);
+  --door-bg: linear-gradient(155deg, #dce6da 0%, #c1d3bf 52%, #a2ba9f 100%);
+  --ribbon-fill: #e7dfd0;
+  --pill-tint: #f2ead9;
+}
+
+[data-theme="rose"] {
+  --site-bg: linear-gradient(180deg, #fdf6f6 0%, #f7e8ea 48%, #f2dce0 100%);
+  --door-bg: linear-gradient(155deg, #f3e2e4 0%, #e4cbd0 52%, #d4b2b9 100%);
+  --ribbon-fill: #ecd4d8;
+  --pill-tint: #f8e9ec;
+}
+
+[data-theme="champagne"] {
+  --site-bg: linear-gradient(180deg, #fcf8f2 0%, #f7efe5 45%, #fbf5ed 100%);
+  --door-bg: linear-gradient(155deg, #efe2d0 0%, #dfd0b8 52%, #cbb697 100%);
+  --ribbon-fill: #e8d3b9;
+  --pill-tint: #f2e4d1;
+}
+
+[data-theme="mint"] {
+  --site-bg: linear-gradient(180deg, #f9fcf8 0%, #eff5ed 45%, #f8fbf7 100%);
+  --door-bg: linear-gradient(155deg, #e5eee1 0%, #d2e0cc 52%, #bdd0b6 100%);
+  --ribbon-fill: #dce7d7;
+  --pill-tint: #e8f0e4;
+}
+
+[data-theme="sandstone"] {
+  --site-bg: linear-gradient(180deg, #faf6f0 0%, #efe5d8 45%, #f8f2e9 100%);
+  --door-bg: linear-gradient(155deg, #e5d6c3 0%, #d3bfa6 52%, #bfa78a 100%);
+  --ribbon-fill: #e6d4be;
+  --pill-tint: #efe1cf;
+}
+
+@layer base {
+  html {
+    background-color: #f4e6cc;
+    color: #4e3412;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  body {
+    background: var(--site-bg);
+    transition: background 0.5s ease;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+  }
+}
+
+.perspective-1400 {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Interactive Theme-Aware Royal Door Surface */
+.sage-door-surface {
+  background: var(--door-bg);
+  transition: background 0.5s ease;
+}
+
+/* Clearly Visible Wedding Floral Background Patterns */
+.floral-pattern-rose {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none'%3E%3Cpath d='M0 60 Q30 30 60 60 T120 60' stroke='%237A9670' stroke-opacity='0.34' stroke-width='1.3'/%3E%3Cpath d='M60 0 Q90 30 60 60 T60 120' stroke='%23B69054' stroke-opacity='0.26' stroke-width='1.1'/%3E%3Cellipse cx='36' cy='46' rx='10' ry='4.5' transform='rotate(-32 36 46)' fill='%2388A47E' fill-opacity='0.22' stroke='%236E8B64' stroke-opacity='0.38'/%3E%3Cellipse cx='84' cy='74' rx='10' ry='4.5' transform='rotate(-32 84 74)' fill='%2388A47E' fill-opacity='0.22' stroke='%236E8B64' stroke-opacity='0.38'/%3E%3Ccircle cx='60' cy='60' r='9' fill='%23F5CFD4' fill-opacity='0.52' stroke='%23D68792' stroke-opacity='0.48'/%3E%3Ccircle cx='60' cy='60' r='3.5' fill='%23D8AF68' fill-opacity='0.75'/%3E%3Ccircle cx='18' cy='18' r='5.5' fill='%23FFFDF8' fill-opacity='0.65' stroke='%23C6A169' stroke-opacity='0.42'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+.floral-pattern-marigold {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none'%3E%3Cpath d='M10 110 C40 70 80 50 110 10' stroke='%237A9670' stroke-opacity='0.34' stroke-width='1.3'/%3E%3Cellipse cx='38' cy='78' rx='11' ry='4.5' transform='rotate(-40 38 78)' fill='%2385A17A' fill-opacity='0.24' stroke='%236A885F' stroke-opacity='0.4'/%3E%3Ccircle cx='60' cy='60' r='10' fill='%23FBE09B' fill-opacity='0.58' stroke='%23DE9336' stroke-opacity='0.52'/%3E%3Ccircle cx='60' cy='60' r='4' fill='%23DE9336' fill-opacity='0.75'/%3E%3Ccircle cx='22' cy='26' r='6' fill='%23FFFDF8' fill-opacity='0.65' stroke='%23C6A169' stroke-opacity='0.42'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+.floral-pattern-lavender {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none'%3E%3Cpath d='M0 60 Q30 30 60 60 T120 60' stroke='%237E967C' stroke-opacity='0.32' stroke-width='1.3'/%3E%3Cellipse cx='36' cy='46' rx='10' ry='4.5' transform='rotate(-32 36 46)' fill='%238CA58A' fill-opacity='0.22' stroke='%236F896D' stroke-opacity='0.38'/%3E%3Ccircle cx='60' cy='60' r='9' fill='%23E3D5F5' fill-opacity='0.62' stroke='%239F82C2' stroke-opacity='0.5'/%3E%3Ccircle cx='60' cy='60' r='3.5' fill='%23C6A169' fill-opacity='0.75'/%3E%3Ccircle cx='96' cy='24' r='5.5' fill='%23FFFDF8' fill-opacity='0.65' stroke='%23C6A169' stroke-opacity='0.42'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+/* Customizer Typography Overrides */
+[data-font="serif"] .font-script {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-style: italic;
+}
+
+[data-font="editorial"] .font-script {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* Golden Glitter Calligraphic Shimmer (matching reference 175711-175721) */
+.gold-glitter-text {
+  background: linear-gradient(110deg, #8b6532 18%, #f5dfa8 48%, #b69054 78%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.royal-card-pattern {
+  background-image: radial-gradient(circle at 50% 0%, rgba(255, 253, 248, 0.72) 0%, transparent 70%);
+  background-size: 100% 100%;
+}
+
+/* Soft cream pleated silk curtain texture */
+.cream-curtain-pleats {
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(232, 212, 184, 0.55) 0px,
+      rgba(255, 251, 245, 0.92) 22px,
+      rgba(222, 198, 166, 0.6) 44px),
+    linear-gradient(180deg, #fffaf2 0%, #f5e7d3 100%);
+}
+
+@keyframes butterflyRise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.75);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.95;
+  }
+
+  50% {
+    transform: translateY(-130px) translateX(18px) scale(1);
+  }
+
+  100% {
+    transform: translateY(-290px) translateX(-14px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes wingBeat {
+
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+
+  50% {
+    transform: scaleX(0.3);
+  }
+}
+
+@keyframes waterRipple {
+
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.6;
+  }
+
+  50% {
+    transform: scaleX(1.08);
+    opacity: 0.95;
+  }
+}
+
+.animate-butterfly-rise {
+  animation: butterflyRise 4.4s ease-out forwards;
+}
+
+.animate-wing-beat {
+  transform-origin: center;
+  animation: wingBeat 0.3s ease-in-out infinite;
+}
+
+.animate-water-ripple {
+  animation: waterRipple 3s ease-in-out infinite;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #faf4eb;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c9b59a;
+  border-radius: 999px;
+}

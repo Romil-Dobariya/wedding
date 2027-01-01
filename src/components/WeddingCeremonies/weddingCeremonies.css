@@ -1,0 +1,65 @@
+/* Isolated Styles for THE CELEBRATION JOURNEY (#celebrations) */
+
+.journey-section {
+  --cj-gold: #98713B;
+  --cj-bronze: #80603C;
+  --cj-burgundy: #713B48;
+  --cj-plum: #59404F;
+  --cj-ivory: #FAF7F0;
+  --cj-champagne: #F2E8D8;
+  --cj-rose: #D9B9B6;
+  --cj-sage: #DCE5D7;
+  --cj-muted-gold: #C6A46B;
+}
+
+@keyframes journeyPetalFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(8px, -10px, 0) rotate(6deg);
+  }
+}
+
+@keyframes journeyLightFloat {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes journeyLeafDrift {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
+}
+
+.journey-petal {
+  animation: journeyPetalFloat 8.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.journey-twinkle {
+  animation: journeyLightFloat 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.journey-leaf-sway {
+  transform-origin: center;
+  animation: journeyLeafDrift 6.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-petal,
+  .journey-twinkle,
+  .journey-leaf-sway {
+    animation: none !important;
+  }
+}

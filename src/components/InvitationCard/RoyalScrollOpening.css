@@ -1,0 +1,216 @@
+/* Isolated 3D Royal Wedding Scroll Opening Styles */
+
+.scroll-stage-perspective {
+  perspective: 1800px;
+  transform-style: preserve-3d;
+}
+
+/* Sculpted central gold & brass roller barrel with spiral guilloché fluting */
+.royal-gold-rod-barrel {
+  background: linear-gradient(
+    180deg,
+    #4E3313 0%,
+    #98713B 15%,
+    #DFBA72 31%,
+    #FFF8E2 44%,
+    #F3DBA3 55%,
+    #B88D48 75%,
+    #785324 91%,
+    #3E270B 100%
+  );
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 252, 240, 0.78),
+    inset 0 -2px 5px rgba(58, 36, 10, 0.58);
+}
+
+/* Diagonal twisted brass rope / guilloché fluting along the roller shaft */
+.royal-rod-fluting {
+  background-image: repeating-linear-gradient(
+    -52deg,
+    rgba(255, 250, 232, 0.32) 0px,
+    rgba(255, 250, 232, 0.32) 2px,
+    rgba(110, 74, 28, 0.36) 2px,
+    rgba(110, 74, 28, 0.36) 4.5px,
+    transparent 4.5px,
+    transparent 11px
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* Carved Mughal trellis & lotus filigree etched directly into the cylindrical roller surface */
+.royal-rod-engraving {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg fill='none' stroke='%23593B16' stroke-width='1'%3E%3Cpath d='M18 2 L34 18 L18 34 L2 18 Z' opacity='0.6'/%3E%3Ccircle cx='18' cy='18' r='5.5' opacity='0.65'/%3E%3Ccircle cx='18' cy='18' r='1.8' fill='%23FFF5D8' stroke='none' opacity='0.75'/%3E%3Cpath d='M0 18 Q9 11 18 18 Q27 25 36 18' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 28px 28px;
+  mix-blend-mode: multiply;
+}
+
+/* Inlaid ruby-burgundy & antique-gold collar rings seated on the roller shaft */
+.royal-rod-inlay {
+  background: linear-gradient(
+    180deg,
+    #3E1520 0%,
+    #713B48 30%,
+    #9C5264 46%,
+    #713B48 70%,
+    #38121C 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 224, 232, 0.35),
+    0 0 0 1px rgba(243, 219, 163, 0.72);
+}
+
+/* Turning radial metallic highlight strips animated to reinforce cylinder rotation */
+.royal-rod-sheen {
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255, 250, 232, 0.36) 0px,
+    rgba(255, 250, 232, 0.36) 3.5px,
+    rgba(116, 82, 42, 0.24) 3.5px,
+    rgba(116, 82, 42, 0.24) 8px
+  );
+  background-size: 100% 24px;
+}
+
+/* Curved 3D rolled parchment lip attached right above descending bottom rod */
+.royal-rolling-lip {
+  background: linear-gradient(
+    180deg,
+    rgba(245, 235, 221, 0) 0%,
+    rgba(232, 212, 178, 0.72) 42%,
+    rgba(255, 252, 244, 0.96) 72%,
+    rgba(196, 154, 88, 0.68) 100%
+  );
+  box-shadow: 0 -6px 14px rgba(152, 113, 59, 0.16);
+}
+
+/* Compact rolled parchment core surface before opening */
+.royal-rolled-parchment {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(255, 253, 246, 0.9) 0%, transparent 62%),
+    linear-gradient(
+      90deg,
+      #D6BC92 0%,
+      #EFE1C6 9%,
+      #FBF8EF 34%,
+      #FFFDF8 50%,
+      #FBF8EF 66%,
+      #EFE1C6 91%,
+      #D6BC92 100%
+    ),
+    linear-gradient(
+      180deg,
+      #BA955D 0%,
+      #F6ECDA 16%,
+      #FFFDF7 48%,
+      #F6EBDA 82%,
+      #BA955D 100%
+    );
+  box-shadow:
+    0 18px 38px rgba(89, 64, 79, 0.2),
+    inset 0 8px 14px rgba(128, 96, 60, 0.24),
+    inset 0 -8px 14px rgba(128, 96, 60, 0.26);
+}
+
+/* Seamless Royal Mughal Jali & Paisley Filigree surface pattern on the rolled parchment */
+.royal-parchment-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%2398713B' stroke-width='0.85'%3E%3Cpath d='M28 4 C34 12, 44 22, 52 28 C44 34, 34 44, 28 52 C22 44, 12 34, 4 28 C12 22, 22 12, 28 4 Z' opacity='0.5'/%3E%3Ccircle cx='28' cy='28' r='8' opacity='0.45'/%3E%3Cpath d='M28 16 Q32 24 28 28 Q24 24 28 16 M28 40 Q32 32 28 28 Q24 32 28 40 M16 28 Q24 32 28 28 Q24 24 16 28 M40 28 Q32 32 28 28 Q32 24 40 28' fill='%2398713B' fill-opacity='0.22' stroke='none'/%3E%3Ccircle cx='28' cy='28' r='2.2' fill='%2398713B' fill-opacity='0.45' stroke='none'/%3E%3Cpath d='M0 0 Q8 8 0 16 M56 0 Q48 8 56 16 M0 56 Q8 48 0 40 M56 56 Q48 48 56 40' opacity='0.45'/%3E%3Ccircle cx='0' cy='28' r='2.5' opacity='0.35'/%3E%3Ccircle cx='56' cy='28' r='2.5' opacity='0.35'/%3E%3Ccircle cx='28' cy='0' r='2.5' opacity='0.35'/%3E%3Ccircle cx='28' cy='56' r='2.5' opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 46px 46px;
+}
+
+/* Pleated burgundy silk sash + delicate zari weave */
+.royal-silk-ribbon-v {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(214, 177, 112, 0.14) 0px,
+      rgba(214, 177, 112, 0.14) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    linear-gradient(
+      90deg,
+      #421822 0%,
+      #6E3543 18%,
+      #944E5F 48%,
+      #6E3543 82%,
+      #421822 100%
+    );
+  box-shadow:
+    0 5px 14px rgba(72, 24, 36, 0.36),
+    inset 1px 0 0 rgba(255, 236, 240, 0.28),
+    inset -1px 0 0 rgba(38, 10, 18, 0.45);
+}
+
+.royal-silk-ribbon-h {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(214, 177, 112, 0.16) 0px,
+      rgba(214, 177, 112, 0.16) 2px,
+      transparent 2px,
+      transparent 8px
+    ),
+    linear-gradient(
+      180deg,
+      #481B26 0%,
+      #8A4556 32%,
+      #713B48 68%,
+      #441823 100%
+    );
+  box-shadow:
+    0 4px 12px rgba(72, 24, 36, 0.3),
+    inset 0 1px 0 rgba(255, 236, 240, 0.34);
+}
+
+/* Center ruby-burgundy enameled royal medallion behind monogram */
+.royal-seal-core {
+  background: radial-gradient(
+    circle at 38% 34%,
+    #9C5163 0%,
+    #713B48 54%,
+    #451A25 100%
+  );
+  box-shadow:
+    0 8px 20px rgba(72, 24, 36, 0.46),
+    inset 0 1.5px 3px rgba(255, 236, 224, 0.38),
+    inset 0 -3px 6px rgba(34, 10, 16, 0.55);
+}
+
+/* Dimensional unrolling parchment curvature shadow near bottom curl */
+.royal-unroll-sheet {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(251, 248, 239, 0.98) 0%, transparent 65%),
+    linear-gradient(
+      90deg,
+      rgba(218, 196, 158, 0.35) 0%,
+      rgba(251, 248, 239, 0.96) 7%,
+      rgba(251, 248, 239, 1) 50%,
+      rgba(251, 248, 239, 0.96) 93%,
+      rgba(218, 196, 158, 0.35) 100%
+    ),
+    linear-gradient(180deg, #FBF8EF 0%, #F5EBDD 100%);
+  box-shadow:
+    0 24px 56px rgba(89, 64, 79, 0.14),
+    inset 0 10px 18px rgba(152, 113, 59, 0.14),
+    inset 0 -16px 26px rgba(152, 113, 59, 0.2);
+}
+
+/* Open Your Invitation premium shimmer */
+@keyframes openBtnShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+.open-cta-btn:hover .open-cta-shimmer {
+  animation: openBtnShimmer 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open-cta-btn:hover .open-cta-shimmer {
+    animation: none;
+  }
+}
