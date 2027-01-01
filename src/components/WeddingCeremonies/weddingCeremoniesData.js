@@ -2,9 +2,9 @@ export const CEREMONY_JOURNEY_THEMES = {
   haldi: {
     chapter: '01',
     shortName: 'Haldi',
-    photo: '/images/pastel-haldi.jpg',
+    photo: '/images/haldi.jpg',
     caption: 'Warm morning sunlight, auspicious turmeric blessings & marigold showers',
-    imageCrop: 'object-[50%_55%]',
+    imageCrop: 'object-[50%_100%]',
     atmosphereBg:
       'radial-gradient(circle at 22% 18%, rgba(255, 240, 184, 0.58) 0%, transparent 48%), radial-gradient(circle at 82% 82%, rgba(217, 185, 182, 0.24) 0%, transparent 48%), linear-gradient(155deg, #FAF7F0 0%, #FDF6E2 52%, #F2E8D8 100%)',
     accentColor: '#C68B2C',
@@ -15,7 +15,7 @@ export const CEREMONY_JOURNEY_THEMES = {
   mehendi: {
     chapter: '02',
     shortName: 'Mehendi',
-    photo: '/images/Indian Wedding Hands.png',
+    photo: '/images/mehendi-hands.jpg',
     caption: 'Delicate henna artistry, rosewater breeze & garden melodies at dusk',
     imageCrop: 'object-center',
     atmosphereBg:
@@ -28,9 +28,9 @@ export const CEREMONY_JOURNEY_THEMES = {
   sangeet: {
     chapter: '03',
     shortName: 'Raas Garba',
-    photo: '/images/pastel-sangeet.jpg',
+    photo: '/images/raas-garba.jpg',
     caption: 'Starlit courtyard chandeliers, family performances & joyful rhythm',
-    imageCrop: 'object-[50%_45%]',
+    imageCrop: 'object-[50%_88%]',
     atmosphereBg:
       'radial-gradient(circle at 78% 18%, rgba(217, 185, 182, 0.42) 0%, transparent 48%), radial-gradient(circle at 22% 84%, rgba(198, 164, 107, 0.28) 0%, transparent 48%), linear-gradient(155deg, #FAF7F0 0%, #F7EBEC 52%, #F2E8D8 100%)',
     accentColor: '#713B48',
@@ -41,7 +41,7 @@ export const CEREMONY_JOURNEY_THEMES = {
   wedding: {
     chapter: '04',
     shortName: 'Wedding',
-    photo: '/images/wedding photo.jpeg',
+    photo: '/images/wedding-couple.jpg',
     caption: 'Sacred Saat Pheras beneath the floral mandap with family blessings',
     imageCrop: 'object-[50%_82%]',
     atmosphereBg:

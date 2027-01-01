@@ -58,8 +58,8 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
           className="pointer-events-none absolute inset-2.5 z-20 rounded-t-[144px] rounded-b-[16px] border border-[#C6A46B]/65 sm:inset-3.5 sm:rounded-t-[178px] sm:rounded-b-[20px] lg:rounded-t-[200px]"
         />
 
-        {/* Pre-rendered Crossfade Layers — Consistent Portrait Arch Preserves Full Couple & Dress */}
-        <div className="relative aspect-[4/4.4] w-full overflow-hidden rounded-t-[142px] rounded-b-[16px] bg-[#F2E8D8] sm:aspect-[4/4.45] sm:rounded-t-[176px] lg:aspect-[4/4.6] lg:rounded-t-[198px]">
+        {/* Pre-rendered Crossfade Layers — Clean Integer Aspect + Explicit Min-Height Guarantees Visibility */}
+        <div className="relative aspect-[10/11] min-h-[300px] w-full overflow-hidden rounded-t-[142px] rounded-b-[16px] bg-[#F2E8D8] sm:min-h-[385px] sm:rounded-t-[176px] lg:aspect-[9/10] lg:min-h-[430px] lg:rounded-t-[198px]">
           {ceremonies.map((evt, idx) => {
             const theme = getJourneyTheme(evt.id, idx)
             const isCurrent = idx === activeIndex
@@ -73,15 +73,15 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
                   transition: 'opacity 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
                   zIndex: isCurrent ? 10 : 1,
                 }}
-                className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
+                className="pointer-events-none absolute inset-0 h-full w-full"
               >
                 <img
                   src={theme.photo}
                   alt={`${evt.name} — ${theme.caption}`}
                   loading="eager"
-                  decoding="async"
+                  decoding="sync"
                   draggable={false}
-                  className={`h-full w-full select-none object-cover ${theme.imageCrop}`}
+                  className={`block h-full w-full select-none object-cover ${theme.imageCrop}`}
                 />
                 <div
                   aria-hidden="true"

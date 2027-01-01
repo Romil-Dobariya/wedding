@@ -100,7 +100,7 @@ export const WEDDING_CONFIG = {
   moments: [
     {
       id: 1,
-      src: '/images/wedding photo.jpeg',
+      src: '/images/wedding-couple.jpg',
       caption: 'Hand in Hand, Forever',
       objectPosition: '50% 48%',
     },
@@ -118,7 +118,7 @@ export const WEDDING_CONFIG = {
     },
     {
       id: 4,
-      src: '/images/Indian Wedding Hands.png',
+      src: '/images/mehendi-hands.jpg',
       caption: 'Promises in Bloom',
       objectPosition: '50% 54%',
     },
