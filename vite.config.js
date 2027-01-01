@@ -1,10 +1,11 @@
+import process from 'node:process'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/wedding/',
+  base: process.env.VERCEL ? '/' : '/wedding/',
   plugins: [react(), tailwindcss()],
   build: {
     rolldownOptions: {
