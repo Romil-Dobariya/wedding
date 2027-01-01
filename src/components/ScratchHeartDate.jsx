@@ -70,7 +70,7 @@ function FacetedKeepsakeChest({ boxStage, onOpenBox }) {
             ? { duration: 0.9, ease: [0.22, 1, 0.36, 1] }
             : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }
         }
-        className="pointer-events-none absolute top-14 left-1/2 h-56 w-72 -translate-x-1/2 rounded-full bg-radial from-[#E9C77B]/55 via-[#D9A09F]/25 to-transparent blur-2xl"
+        className="pointer-events-none absolute top-14 left-1/2 h-56 w-72 -translate-x-1/2 rounded-full bg-radial from-[#E9C77B]/48 via-[#D9A09F]/20 to-transparent"
       />
 
       {/* Twinkling Gold Sparkles Burst on Open */}
@@ -183,7 +183,7 @@ function FacetedKeepsakeChest({ boxStage, onOpenBox }) {
             : { y: 0, x: 0, rotateZ: 0, rotateX: 0, scale: 1, opacity: 1 }
         }
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute top-[72px] z-20 h-[142px] w-[312px] drop-shadow-[0_14px_22px_rgba(74,40,48,0.22)] sm:top-[80px] sm:h-[160px] sm:w-[366px]"
+        className="pointer-events-none absolute top-[72px] z-20 h-[142px] w-[86%] max-w-[312px] drop-shadow-[0_14px_22px_rgba(74,40,48,0.22)] sm:top-[80px] sm:h-[160px] sm:w-[366px] sm:max-w-[366px]"
         fill="none"
         aria-hidden="true"
       >
@@ -246,6 +246,8 @@ function EmergedScratchHeart({ mainWedding, revealed, onReveal }) {
   const canvasRef = useRef(null)
   const boxRef = useRef(null)
   const drawingRef = useRef(false)
+  const hasScratchedRef = useRef(false)
+  const paintedSizeRef = useRef({ w: 0, h: 0 })
   const checkCountRef = useRef(0)
   const revealedRef = useRef(revealed)
   const [foilReady, setFoilReady] = useState(false)
@@ -254,7 +256,7 @@ function EmergedScratchHeart({ mainWedding, revealed, onReveal }) {
     revealedRef.current = revealed
   }, [revealed])
 
-  const paintSageHeart = useCallback(() => {
+  const paintSageHeart = useCallback((force = false) => {
     const canvas = canvasRef.current
     const box = boxRef.current
     if (!canvas || !box) return
@@ -262,6 +264,15 @@ function EmergedScratchHeart({ mainWedding, revealed, onReveal }) {
     const w = box.clientWidth
     const h = box.clientHeight
     if (w <= 0 || h <= 0) return
+    if (
+      !force &&
+      (hasScratchedRef.current ||
+        (Math.abs(paintedSizeRef.current.w - w) <= 2 &&
+          Math.abs(paintedSizeRef.current.h - h) <= 2))
+    ) {
+      return
+    }
+    paintedSizeRef.current = { w, h }
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
 
     canvas.width = Math.floor(w * dpr)
@@ -320,7 +331,7 @@ function EmergedScratchHeart({ mainWedding, revealed, onReveal }) {
     const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
     let cleared = 0
     let total = 0
-    for (let i = 3; i < data.length; i += 64) {
+    for (let i = 3; i < data.length; i += 128) {
       total += 1
       if (data[i] < 128) cleared += 1
     }
@@ -333,6 +344,7 @@ function EmergedScratchHeart({ mainWedding, revealed, onReveal }) {
     if (revealedRef.current) return
     const canvas = canvasRef.current
     if (!canvas) return
+    hasScratchedRef.current = true
     const rect = canvas.getBoundingClientRect()
     const ctx = canvas.getContext('2d')
     if (!ctx) return
@@ -347,7 +359,7 @@ function EmergedScratchHeart({ mainWedding, revealed, onReveal }) {
     ctx.restore()
 
     checkCountRef.current += 1
-    if (checkCountRef.current % 5 === 0) measureScratch()
+    if (checkCountRef.current % 10 === 0) measureScratch()
   }
 
   return (
@@ -441,12 +453,20 @@ export function ScratchHeartDate() {
   // 'closed' -> 'opening' -> 'opened'
   const [boxStage, setBoxStage] = useState('closed')
   const [revealed, setRevealed] = useState(false)
+  const openTimerRef = useRef(null)
   const { config } = useWeddingConfig()
   const { mainWedding } = config
+
+  useEffect(() => {
+    return () => {
+      if (openTimerRef.current) window.clearTimeout(openTimerRef.current)
+    }
+  }, [])
 
   const handleOpenBox = () => {
     if (boxStage !== 'closed') return
     setBoxStage('opening')
+    try { navigator.vibrate?.(16) } catch { /* ignore */ }
 
     try {
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -463,7 +483,8 @@ export function ScratchHeartDate() {
       // Ignore
     }
 
-    setTimeout(() => {
+    if (openTimerRef.current) window.clearTimeout(openTimerRef.current)
+    openTimerRef.current = window.setTimeout(() => {
       setBoxStage('opened')
     }, 450)
   }
@@ -476,6 +497,7 @@ export function ScratchHeartDate() {
   const completeReveal = useCallback(() => {
     setRevealed((prev) => {
       if (prev) return prev
+      try { navigator.vibrate?.([16, 40, 22]) } catch { /* ignore */ }
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (!prefersReduced) {
         confetti({

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getJourneyTheme } from './weddingCeremoniesData'
 
@@ -8,23 +8,38 @@ import { getJourneyTheme } from './weddingCeremoniesData'
  * so jumping between ceremonies crossfades instantaneously with zero white flash or image lag.
  */
 export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNext }) {
-  const touchStartX = useRef(null)
+  const touchStartRef = useRef(null)
+  const imgRefs = useRef({})
+
+  // Pre-decode all mounted ceremony images once so mobile crossfades never stutter
+  useEffect(() => {
+    Object.values(imgRefs.current).forEach((imgEl) => {
+      if (imgEl && typeof imgEl.decode === 'function') {
+        imgEl.decode().catch(() => { /* ignore decode errors on older engines */ })
+      }
+    })
+  }, [ceremonies])
 
   const activeCeremony = ceremonies[activeIndex] || ceremonies[0]
   if (!activeCeremony) return null
   const activeTheme = getJourneyTheme(activeCeremony.id, activeIndex)
 
   const handleTouchStart = (e) => {
-    touchStartX.current = e.touches?.[0]?.clientX ?? null
+    const touch = e.touches?.[0]
+    if (!touch) return
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY }
   }
 
   const handleTouchEnd = (e) => {
-    if (touchStartX.current === null) return
-    const endX = e.changedTouches?.[0]?.clientX ?? touchStartX.current
-    const delta = endX - touchStartX.current
-    touchStartX.current = null
-    if (Math.abs(delta) < 38) return
-    if (delta < 0) onNext?.()
+    const start = touchStartRef.current
+    touchStartRef.current = null
+    const touch = e.changedTouches?.[0]
+    if (!start || !touch) return
+    const deltaX = touch.clientX - start.x
+    const deltaY = touch.clientY - start.y
+    // Ignore vertical/diagonal scrolling gestures so mobile page scrolling never misfires
+    if (Math.abs(deltaX) < 46 || Math.abs(deltaX) < Math.abs(deltaY) * 1.4) return
+    if (deltaX < 0) onNext?.()
     else onPrev?.()
   }
 
@@ -76,10 +91,15 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
                 className="pointer-events-none absolute inset-0 h-full w-full"
               >
                 <img
+                  ref={(el) => {
+                    if (el) imgRefs.current[evt.id] = el
+                  }}
                   src={theme.photo}
                   alt={`${evt.name} — ${theme.caption}`}
+                  width={1024}
+                  height={1024}
                   loading="eager"
-                  decoding="sync"
+                  decoding="async"
                   draggable={false}
                   className={`block h-full w-full select-none object-cover ${theme.imageCrop}`}
                 />
@@ -97,7 +117,7 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
               type="button"
               onClick={onPrev}
               aria-label="Previous ceremony"
-              className="absolute left-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#C6A46B]/85 bg-[#FAF7F0]/90 text-[#713B48] shadow-md backdrop-blur-xs transition hover:scale-105 hover:bg-[#713B48] hover:text-[#FAF7F0] sm:h-9 sm:w-9"
+              className="absolute left-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#C6A46B]/85 bg-[#FAF7F0]/95 text-[#713B48] shadow-md transition hover:scale-105 hover:bg-[#713B48] hover:text-[#FAF7F0] sm:h-9 sm:w-9"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -107,7 +127,7 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
               type="button"
               onClick={onNext}
               aria-label="Next ceremony"
-              className="absolute right-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#C6A46B]/85 bg-[#FAF7F0]/90 text-[#713B48] shadow-md backdrop-blur-xs transition hover:scale-105 hover:bg-[#713B48] hover:text-[#FAF7F0] sm:h-9 sm:w-9"
+              className="absolute right-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#C6A46B]/85 bg-[#FAF7F0]/95 text-[#713B48] shadow-md transition hover:scale-105 hover:bg-[#713B48] hover:text-[#FAF7F0] sm:h-9 sm:w-9"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

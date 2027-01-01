@@ -257,8 +257,11 @@ export function RoyalScrollOpening({ onScrollOpenedChange }) {
 
         {/* Subtle Scroll-Parallax Floral Corner Accents Behind Stage */}
         <motion.img
-          src="/images/watercolor-rose-corner.png"
+          src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+          width={900}
+          height={900}
           alt=""
+          loading="lazy"
           decoding="async"
           aria-hidden="true"
           style={{ y: floralParallaxY }}
@@ -267,8 +270,11 @@ export function RoyalScrollOpening({ onScrollOpenedChange }) {
           }`}
         />
         <motion.img
-          src="/images/watercolor-rose-corner.png"
+          src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+          width={900}
+          height={900}
           alt=""
+          loading="lazy"
           decoding="async"
           aria-hidden="true"
           style={{ y: floralParallaxY }}

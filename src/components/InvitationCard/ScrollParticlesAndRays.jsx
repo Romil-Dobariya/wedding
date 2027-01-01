@@ -51,7 +51,8 @@ export function ScrollParticlesAndRays({ active = true }) {
     resize()
     window.addEventListener('resize', resize, { passive: true })
 
-    const motes = Array.from({ length: 16 }, (_, i) => ({
+    const count = width < 520 ? 10 : 16
+    const motes = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
       size: 6 + Math.random() * 7,
@@ -64,7 +65,7 @@ export function ScrollParticlesAndRays({ active = true }) {
 
     const draw = () => {
       rafId = null
-      if (!isVisible) return
+      if (!isVisible || document.visibilityState === 'hidden') return
 
       ctx.clearRect(0, 0, width, height)
       for (const m of motes) {
@@ -110,11 +111,22 @@ export function ScrollParticlesAndRays({ active = true }) {
       io.observe(canvas)
     }
 
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && isVisible && rafId === null) {
+        draw()
+      } else if (document.visibilityState === 'hidden' && rafId !== null) {
+        cancelAnimationFrame(rafId)
+        rafId = null
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
     draw()
 
     return () => {
       io?.disconnect()
       window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       if (rafId !== null) cancelAnimationFrame(rafId)
     }
   }, [active])

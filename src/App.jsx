@@ -1,16 +1,46 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { motion, MotionConfig, useScroll, useTransform } from 'framer-motion'
 import { ChevronDown, Pause, Play } from 'lucide-react'
 import { OpeningSequence } from './components/OpeningSequence'
-import { MainInvitationSection } from './components/MainInvitationSection'
-import { ScratchHeartDate } from './components/ScratchHeartDate'
-import { CelebrationsSection } from './components/CelebrationsSection'
-import { OurForeverCountdown } from './components/OurForeverCountdown'
-import { OurMomentsCarousel } from './components/OurMomentsCarousel'
-import { ThankYouButterflyFinale } from './components/ThankYouButterflyFinale'
 import { InteractiveControls } from './components/InteractiveControls'
-import { GuestPasscodeGate } from './components/GuestPasscodeGate'
 import { WeddingCustomizationProvider } from './context/WeddingCustomizationContext'
+
+const loadMainInvitation = () =>
+  import('./components/MainInvitationSection').then((m) => ({ default: m.MainInvitationSection }))
+const loadScratchHeartDate = () =>
+  import('./components/ScratchHeartDate').then((m) => ({ default: m.ScratchHeartDate }))
+const loadCelebrationsSection = () =>
+  import('./components/CelebrationsSection').then((m) => ({ default: m.CelebrationsSection }))
+const loadOurForeverCountdown = () =>
+  import('./components/OurForeverCountdown').then((m) => ({ default: m.OurForeverCountdown }))
+const loadOurMomentsCarousel = () =>
+  import('./components/OurMomentsCarousel').then((m) => ({ default: m.OurMomentsCarousel }))
+const loadThankYouButterflyFinale = () =>
+  import('./components/ThankYouButterflyFinale').then((m) => ({ default: m.ThankYouButterflyFinale }))
+
+const MainInvitationSection = lazy(loadMainInvitation)
+const ScratchHeartDate = lazy(loadScratchHeartDate)
+const CelebrationsSection = lazy(loadCelebrationsSection)
+const OurForeverCountdown = lazy(loadOurForeverCountdown)
+const OurMomentsCarousel = lazy(loadOurMomentsCarousel)
+const ThankYouButterflyFinale = lazy(loadThankYouButterflyFinale)
+
+function SectionLoader() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading section"
+      className="flex min-h-[320px] items-center justify-center px-4 py-16"
+    >
+      <div className="flex flex-col items-center gap-3">
+        <span className="h-7 w-7 animate-spin rounded-full border-2 border-[#C6A46B]/40 border-t-[#713B48]" />
+        <span className="text-[10px] font-semibold tracking-[0.28em] text-[#98713B] uppercase">
+          Unveiling&hellip;
+        </span>
+      </div>
+    </div>
+  )
+}
 
 const STORY_CHAPTERS = [
   { id: 'welcome', label: 'Welcome' },
@@ -82,29 +112,41 @@ function InteractiveSlideOverlap({
   useEffect(() => {
     if (isLast || typeof window === 'undefined') return undefined
 
-    const updateStickyTop = () => {
+    let lastViewportWidth = window.innerWidth
+    let lastCardHeight = 0
+
+    const updateStickyTop = (force = false) => {
       const cardEl = cardRef.current
       if (!cardEl) return
+      const vw = window.innerWidth
       const vh = window.innerHeight || 800
       const ch = cardEl.offsetHeight || 600
+      // Skip mobile URL-bar show/hide height jitter unless width or card height actually changed
+      if (!force && vw === lastViewportWidth && Math.abs(ch - lastCardHeight) < 8) return
+      lastViewportWidth = vw
+      lastCardHeight = ch
       const deckStep = Math.min(stackIndex * 8, 36)
       // If card fits viewport, leave crisp top lip peeking; if taller, scroll full card then stick at bottom
       const nextTop = Math.round(Math.min(deckStep, vh - ch - 12))
       setStickyTop((prev) => (prev === nextTop ? prev : nextTop))
     }
 
-    updateStickyTop()
+    updateStickyTop(true)
 
     let ro
     if (typeof ResizeObserver !== 'undefined' && cardRef.current) {
-      ro = new ResizeObserver(updateStickyTop)
+      ro = new ResizeObserver(() => updateStickyTop(false))
       ro.observe(cardRef.current)
     }
-    window.addEventListener('resize', updateStickyTop, { passive: true })
+    const onResize = () => updateStickyTop(false)
+    const onOrientationChange = () => window.setTimeout(() => updateStickyTop(true), 120)
+    window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('orientationchange', onOrientationChange, { passive: true })
 
     return () => {
       ro?.disconnect()
-      window.removeEventListener('resize', updateStickyTop)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onOrientationChange)
     }
   }, [isLast, stackIndex])
 
@@ -125,7 +167,7 @@ function InteractiveSlideOverlap({
       >
         <motion.div
           style={{ y: slideY }}
-          className={`relative rounded-t-[36px] border-t-2 border-[#98713B]/80 pt-4 shadow-[0_-8px_22px_rgba(62,32,44,0.1)] sm:rounded-t-[52px] sm:pt-6 ${isLast ? 'pb-12' : 'pb-16 sm:pb-20'
+          className={`relative rounded-t-[36px] border-t-2 border-[#98713B]/80 pt-4 shadow-[0_-8px_22px_rgba(62,32,44,0.1)] sm:rounded-t-[52px] sm:pt-6 ${isLast ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-12' : 'pb-16 sm:pb-20'
             } ${bgClass} ${className}`}
         >
           {/* Gleaming Top Edge Golden Hairline + Centered Diamond Crest */}
@@ -197,13 +239,13 @@ function InteractiveChapterNavigator({ chapters = STORY_CHAPTERS, activeChapterI
         type="button"
         onClick={() => onNavigate(`#${nextChapter.id}`)}
         aria-label={`Current chapter ${activeChapter.label}. Tap to jump to ${nextChapter.label}`}
-        className="fixed bottom-5 right-4 z-[95] inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#98713B]/70 bg-[#FAF7F0]/95 px-3.5 py-2 text-[10px] font-semibold tracking-[0.16em] text-[#59404F] uppercase shadow-md transition active:scale-95 md:hidden"
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-[95] inline-flex max-w-[46vw] cursor-pointer items-center gap-1 rounded-full border border-[#98713B]/70 bg-[#FAF7F0]/95 px-3 py-2 text-[9px] font-semibold tracking-[0.12em] text-[#59404F] uppercase shadow-md transition active:scale-95 md:hidden"
       >
-        <span className="text-[#98713B]">
+        <span className="shrink-0 text-[#98713B]">
           0{activeIdx + 1}/0{chapters.length}
         </span>
-        <span>{activeChapter.label}</span>
-        <ChevronDown className="h-3 w-3 text-[#713B48]" />
+        <span className="truncate">{activeChapter.label}</span>
+        <ChevronDown className="h-3 w-3 shrink-0 text-[#713B48]" />
       </button>
     </>
   )
@@ -229,6 +271,23 @@ function WeddingAppContent() {
       document.documentElement.style.overflow = ''
       document.body.style.overflow = ''
     }
+  }, [introDone])
+
+  // Preload all section chunks silently during idle time right after doors open
+  // so opening the scroll and scrolling to Ceremonies / Album is instant with zero flashes
+  useEffect(() => {
+    if (!introDone || typeof window === 'undefined') return undefined
+    loadMainInvitation()
+    const schedule = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 180))
+    const cancel = window.cancelIdleCallback || ((id) => window.clearTimeout(id))
+    const idleId = schedule(() => {
+      loadScratchHeartDate()
+      loadCelebrationsSection()
+      loadOurForeverCountdown()
+      loadOurMomentsCarousel()
+      loadThankYouButterflyFinale()
+    })
+    return () => cancel(idleId)
   }, [introDone])
 
   // Track topmost visible chapter accurately across sticky stacked cards
@@ -407,13 +466,15 @@ function WeddingAppContent() {
             bgClass="bg-[#FFFBF2]"
             isLast={!invitationOpened}
           >
-            <MainInvitationSection
-              replayKey={replayKey}
-              onScrollOpenedChange={(opened) => {
-                if (!opened) setAutoScroll(false)
-                setInvitationOpened(opened)
-              }}
-            />
+            <Suspense fallback={<SectionLoader />}>
+              <MainInvitationSection
+                replayKey={replayKey}
+                onScrollOpenedChange={(opened) => {
+                  if (!opened) setAutoScroll(false)
+                  setInvitationOpened(opened)
+                }}
+              />
+            </Suspense>
           </InteractiveSlideOverlap>
         )}
 
@@ -426,7 +487,9 @@ function WeddingAppContent() {
               overlapClass="-mt-8 sm:-mt-12"
               bgClass="bg-[#F7ECDA]"
             >
-              <ScratchHeartDate />
+              <Suspense fallback={<SectionLoader />}>
+                <ScratchHeartDate />
+              </Suspense>
             </InteractiveSlideOverlap>
 
             <InteractiveSlideOverlap
@@ -436,7 +499,9 @@ function WeddingAppContent() {
               overlapClass="-mt-8 sm:-mt-12"
               bgClass="bg-[#FFFBF2]"
             >
-              <CelebrationsSection />
+              <Suspense fallback={<SectionLoader />}>
+                <CelebrationsSection />
+              </Suspense>
             </InteractiveSlideOverlap>
 
             <InteractiveSlideOverlap
@@ -446,7 +511,9 @@ function WeddingAppContent() {
               overlapClass="-mt-8 sm:-mt-12"
               bgClass="bg-[#F7ECDA]"
             >
-              <OurForeverCountdown />
+              <Suspense fallback={<SectionLoader />}>
+                <OurForeverCountdown />
+              </Suspense>
             </InteractiveSlideOverlap>
 
             <InteractiveSlideOverlap
@@ -456,7 +523,9 @@ function WeddingAppContent() {
               overlapClass="-mt-8 sm:-mt-12"
               bgClass="bg-[#FFFBF2]"
             >
-              <OurMomentsCarousel />
+              <Suspense fallback={<SectionLoader />}>
+                <OurMomentsCarousel />
+              </Suspense>
             </InteractiveSlideOverlap>
 
             <InteractiveSlideOverlap
@@ -468,9 +537,11 @@ function WeddingAppContent() {
               className="overflow-hidden"
               isLast
             >
-              <ThankYouButterflyFinale
-                onScrollTop={() => scrollToTarget(0)}
-              />
+              <Suspense fallback={<SectionLoader />}>
+                <ThankYouButterflyFinale
+                  onScrollTop={() => scrollToTarget(0)}
+                />
+              </Suspense>
             </InteractiveSlideOverlap>
           </>
         )}
@@ -483,7 +554,7 @@ function WeddingAppContent() {
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.96 }}
           aria-pressed={autoScroll}
-          className={`fixed bottom-5 left-4 z-[95] inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[10px] font-semibold tracking-[0.22em] uppercase shadow-md transition sm:left-6 ${autoScroll
+          className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] z-[95] inline-flex max-w-[46vw] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-2 text-[9px] font-semibold tracking-[0.14em] uppercase shadow-md transition active:scale-95 sm:bottom-5 sm:left-6 sm:max-w-none sm:gap-2 sm:px-4 sm:py-2 sm:text-[10px] sm:tracking-[0.22em] ${autoScroll
             ? 'border-[#713B48] bg-[#713B48] text-[#FAF7F0]'
             : 'border-[#98713B]/75 bg-[#FAF7F0]/95 text-[#59404F] hover:border-[#713B48] hover:text-[#713B48]'
             }`}
@@ -511,9 +582,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <WeddingCustomizationProvider>
-        <GuestPasscodeGate>
-          <WeddingAppContent />
-        </GuestPasscodeGate>
+        <WeddingAppContent />
       </WeddingCustomizationProvider>
     </MotionConfig>
   )

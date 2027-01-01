@@ -1,13 +1,32 @@
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, animate, useMotionValue, useTransform } from 'framer-motion'
 import gsap from 'gsap'
 import { Camera, ChevronLeft, ChevronRight, Hand, Maximize2, Sparkles, X } from 'lucide-react'
 import { useWeddingConfig } from '../context/WeddingCustomizationContext'
 
-const AlbumLeafPage = forwardRef(function AlbumLeafPage(
-  { moment, monogram, totalCount, idx, direction, onNext, onPrev, onOpenLightbox, interactive = true },
-  ref
-) {
+/**
+ * Persistent Pre-Mounted Album Leaf Page:
+ * Stays mounted inside the GPU card stack so 3D turns never unmount/re-decode
+ * photos mid-flip on mobile Safari or Android Chrome.
+ */
+function AlbumLeafPage({
+  moment,
+  monogram,
+  totalCount,
+  pageIdx,
+  activeIdx,
+  showAllLeaves,
+  imgRefCallback,
+  onNext,
+  onPrev,
+  onOpenLightbox,
+  interactive = true,
+}) {
+  const isTurned = !showAllLeaves || pageIdx < activeIdx
+  const isActive = showAllLeaves && pageIdx === activeIdx
+  const isLastPage = pageIdx === totalCount - 1
+
   const panOffset = useMotionValue(0)
   const panRotateY = useTransform(panOffset, [-180, 0, 120], [-44, 0, 8])
   const panRotateZ = useTransform(panOffset, [-180, 0, 120], [-1.6, 0, 0.4])
@@ -15,12 +34,12 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
   const sheenOpacity = useTransform(panOffset, [-180, 0, 120], [0.5, 0, 0.2])
 
   const handlePan = (_, info) => {
-    if (!interactive) return
+    if (!interactive || !isActive) return
     panOffset.set(Math.max(-180, Math.min(120, info.offset.x)))
   }
 
   const handlePanEnd = (_, info) => {
-    if (!interactive) return
+    if (!interactive || !isActive) return
     if (info.offset.x < -42 || info.velocity.x < -240) {
       panOffset.set(0)
       onNext()
@@ -34,82 +53,34 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
     animate(panOffset, 0, { type: 'spring', stiffness: 320, damping: 28 })
   }
 
-  const isLastPage = idx === totalCount - 1
+  // Pages to the right stack top-down (active page on top); turned pages sit left & hidden
+  const zIndex = isTurned ? 20 + pageIdx : 18 - (pageIdx - activeIdx)
 
   return (
-    <motion.div
-      ref={ref}
-      custom={direction}
-      variants={{
-        enter: (dir) =>
-          dir < 0
-            ? {
-              rotateY: -164,
-              rotateZ: -1.8,
-              opacity: 0.96,
-              zIndex: 35,
-            }
-            : {
-              rotateY: 0,
-              rotateZ: 0,
-              opacity: 0.9,
-              scale: 0.976,
-              zIndex: 8,
-            },
-        center: {
-          rotateY: 0,
-          rotateZ: 0,
-          opacity: 1,
-          scale: 1,
-          zIndex: 18,
-          transition: {
-            duration: 0.68,
-            ease: [0.28, 0.84, 0.32, 1],
-          },
-        },
-        exit: (dir) =>
-          dir >= 0
-            ? {
-              rotateY: -168,
-              rotateZ: -1.8,
-              opacity: [1, 1, 0],
-              zIndex: 35,
-              transition: {
-                duration: 0.68,
-                ease: [0.28, 0.84, 0.32, 1],
-                opacity: { duration: 0.68, times: [0, 0.8, 1] },
-              },
-            }
-            : {
-              rotateY: 0,
-              rotateZ: 0,
-              opacity: 0,
-              scale: 0.972,
-              zIndex: 6,
-              transition: {
-                duration: 0.56,
-                ease: [0.32, 0.72, 0.24, 1],
-              },
-            },
-      }}
-      initial="enter"
-      animate="center"
-      exit="exit"
+    <div
+      aria-hidden={!isActive}
       style={{
         transformOrigin: 'left center',
         transformStyle: 'preserve-3d',
+        transform: isTurned ? 'rotateY(-166deg) rotateZ(-1.4deg)' : 'rotateY(0deg) rotateZ(0deg)',
+        opacity: isTurned ? 0 : 1,
+        zIndex,
+        transition: isTurned
+          ? 'transform 580ms cubic-bezier(0.28, 0.84, 0.32, 1), opacity 260ms ease-out 240ms'
+          : 'transform 580ms cubic-bezier(0.28, 0.84, 0.32, 1), opacity 220ms ease-out 0ms',
+        pointerEvents: isActive && interactive ? 'auto' : 'none',
       }}
       className={`absolute inset-0 will-change-transform ${
-        interactive ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
+        isActive && interactive ? 'cursor-grab active:cursor-grabbing' : ''
       }`}
     >
-      {/* Inner Anchored-Spine Curl Wrapper (Swipe curls page corner cleanly without detaching spine) */}
+      {/* Inner Anchored-Spine Curl Wrapper (Swipe curls active page corner cleanly without detaching spine) */}
       <motion.div
         onPan={handlePan}
         onPanEnd={handlePanEnd}
         style={{
-          rotateY: panRotateY,
-          rotateZ: panRotateZ,
+          rotateY: isActive ? panRotateY : 0,
+          rotateZ: isActive ? panRotateZ : 0,
           transformOrigin: 'left center',
           transformStyle: 'preserve-3d',
         }}
@@ -117,7 +88,7 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
       >
         {/* ═══ FRONT PAPER FACE (Photo Folio Leaf) ═══ */}
         <div
-          style={{ backfaceVisibility: 'hidden' }}
+          style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
           className="absolute inset-0 flex flex-col rounded-r-xl rounded-l-xs border border-[#C6A169]/80 bg-gradient-to-b from-[#FFFDF8] via-[#FAF2E3] to-[#F3E4CA] p-3.5 pb-4 shadow-[0_10px_24px_rgba(70,32,43,0.16)] sm:p-5"
         >
           {/* Left Spine Book Gutter Crease & Dynamic Turn Shadow */}
@@ -144,7 +115,7 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
           <div className="relative z-10 mb-2 flex items-center justify-between px-1 text-[9px] font-semibold tracking-[0.22em] text-[#98713B] uppercase">
             <span>Memory Folio</span>
             <span>
-              Page {String(idx + 1).padStart(2, '0')} / {String(totalCount).padStart(2, '0')}
+              Page {String(pageIdx + 1).padStart(2, '0')} / {String(totalCount).padStart(2, '0')}
             </span>
           </div>
 
@@ -156,8 +127,11 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
             <span aria-hidden="true" className="pointer-events-none absolute bottom-1 right-1 z-10 h-3 w-3 border-b-2 border-r-2 border-[#98713B]" />
 
             <img
+              ref={imgRefCallback}
               src={moment.src}
               alt={moment.caption}
+              width={800}
+              height={1200}
               loading="eager"
               decoding="async"
               draggable={false}
@@ -165,7 +139,7 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
               className="h-full w-full rounded-sm object-cover"
             />
 
-            {interactive && (
+            {interactive && isActive && (
               <button
                 type="button"
                 onClick={(e) => {
@@ -173,7 +147,7 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
                   onOpenLightbox()
                 }}
                 aria-label="Open full photo"
-                className="absolute right-2.5 top-2.5 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#C6A169]/85 bg-[#FFFDF8]/92 text-[#3D3029] shadow-sm transition hover:scale-110"
+                className="absolute right-2.5 top-2.5 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#C6A169]/85 bg-[#FFFDF8]/95 text-[#3D3029] shadow-sm transition hover:scale-110 active:scale-95"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
@@ -181,17 +155,17 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
           </div>
 
           {/* Caption & Curled Page-Turn Corner Tab */}
-          <div className="relative z-10 mt-3 flex items-center justify-between pr-9 pl-1">
-            <p className="font-script text-2xl leading-none text-[#713B48] sm:text-3xl">
+          <div className="relative z-10 mt-3 flex items-center justify-between gap-2 pr-9 pl-1">
+            <p className="font-script text-2xl leading-tight text-[#713B48] sm:text-3xl">
               {moment.caption}
             </p>
-            <span className="text-[9px] font-semibold tracking-[0.18em] text-[#98713B] uppercase">
+            <span className="shrink-0 whitespace-nowrap text-[9px] font-semibold tracking-[0.18em] text-[#98713B] uppercase">
               {isLastPage ? 'Close →' : 'Turn →'}
             </span>
           </div>
 
           {/* Tactile Animated Folded Bottom-Right Page Peel Corner */}
-          {interactive && (
+          {interactive && isActive && (
             <button
               type="button"
               onClick={(e) => {
@@ -200,7 +174,7 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
               }}
               aria-label={isLastPage ? 'Turn last page to close album' : 'Turn to next album page'}
               title={isLastPage ? 'Turn last page & close album' : 'Turn page'}
-              className="group/peel absolute bottom-0 right-0 z-20 h-11 w-11 cursor-pointer overflow-hidden rounded-br-xl focus:outline-none"
+              className="group/peel absolute bottom-0 right-0 z-20 h-12 w-12 cursor-pointer overflow-hidden rounded-br-xl focus:outline-none"
             >
               {/* Soft Shadow Underneath Curled Paper Flap */}
               <span
@@ -223,6 +197,7 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
           aria-hidden="true"
           style={{
             backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
           }}
           className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center rounded-l-xl rounded-r-xs border border-[#C6A169]/75 bg-gradient-to-bl from-[#FAF2E3] via-[#F4E6CD] to-[#EAD5B1] p-6 text-center shadow-[inset_-12px_0_24px_rgba(89,64,79,0.18)]"
@@ -232,20 +207,19 @@ const AlbumLeafPage = forwardRef(function AlbumLeafPage(
             <span className="font-script text-3xl leading-none text-[#713B48]">{monogram}</span>
           </div>
           <p className="mt-3 text-[9px] font-semibold tracking-[0.26em] text-[#98713B]/80 uppercase">
-            Memory Leaf {String(idx + 1).padStart(2, '0')}
+            Memory Leaf {String(pageIdx + 1).padStart(2, '0')}
           </p>
         </div>
       </motion.div>
-    </motion.div>
+    </div>
   )
-})
+}
 
 export function OurMomentsCarousel() {
   const { config } = useWeddingConfig()
   const moments = config.moments
   const [albumMode, setAlbumMode] = useState('closed') // 'closed' | 'opening' | 'open' | 'closing'
   const [idx, setIdx] = useState(0)
-  const [direction, setDirection] = useState(1)
   const [showLeaf, setShowLeaf] = useState(true)
   const [lightbox, setLightbox] = useState(false)
 
@@ -253,18 +227,18 @@ export function OurMomentsCarousel() {
   const claspRef = useRef(null)
   const flyleafRef = useRef(null)
   const activeTlRef = useRef(null)
+  const imgRefs = useRef({})
 
   const activeMoment = moments[idx] || moments[0]
 
-  // Preload all album photographs when album opens so 3D double-sided turns never flash blank
+  // Pre-decode all album images on mount so page turns have zero blank flash on mobile
   useEffect(() => {
-    if (albumMode === 'closed') return undefined
-    moments.forEach((m) => {
-      const img = new Image()
-      img.src = m.src
+    Object.values(imgRefs.current).forEach((el) => {
+      if (el && typeof el.decode === 'function') {
+        el.decode().catch(() => { /* ignore decode errors */ })
+      }
     })
-    return undefined
-  }, [albumMode, moments])
+  }, [moments])
 
   useEffect(() => {
     return () => {
@@ -292,7 +266,6 @@ export function OurMomentsCarousel() {
       }
 
       if (!fromFirstPage) {
-        setDirection(1)
         setShowLeaf(false)
       }
       setAlbumMode('closing')
@@ -301,7 +274,8 @@ export function OurMomentsCarousel() {
       const tl = gsap.timeline({
         onComplete: () => {
           if (flyleafRef.current) gsap.set(flyleafRef.current, { rotateY: 0, opacity: 1 })
-          if (coverRef.current) gsap.set(coverRef.current, { pointerEvents: 'auto' })
+          if (coverRef.current) gsap.set(coverRef.current, { rotateY: 0, opacity: 1, pointerEvents: 'auto' })
+          if (claspRef.current) gsap.set(claspRef.current, { x: 0, rotateY: 0, scale: 1, opacity: 1 })
           setIdx(0)
           setShowLeaf(true)
           setAlbumMode('closed')
@@ -312,7 +286,7 @@ export function OurMomentsCarousel() {
         tl.fromTo(
           flyleafRef.current,
           { rotateY: -158, opacity: 0 },
-          { rotateY: 0, opacity: 1, duration: 0.56, ease: 'power3.inOut' },
+          { rotateY: 0, opacity: 1, duration: 0.5, ease: 'power3.inOut' },
           0
         )
       }
@@ -321,8 +295,8 @@ export function OurMomentsCarousel() {
         tl.fromTo(
           coverRef.current,
           { rotateY: -156, opacity: 0 },
-          { rotateY: 0, opacity: 1, duration: 0.64, ease: 'power3.inOut' },
-          fromFirstPage ? 0.36 : 0.42
+          { rotateY: 0, opacity: 1, duration: 0.58, ease: 'power3.inOut' },
+          fromFirstPage ? 0.3 : 0.34
         )
       }
 
@@ -330,8 +304,8 @@ export function OurMomentsCarousel() {
         tl.fromTo(
           claspRef.current,
           { x: 46, rotateY: 32, scale: 0.9, opacity: 0 },
-          { x: 0, rotateY: 0, scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(1.6)' },
-          fromFirstPage ? 0.88 : 0.94
+          { x: 0, rotateY: 0, scale: 1, opacity: 1, duration: 0.28, ease: 'back.out(1.6)' },
+          fromFirstPage ? 0.78 : 0.82
         )
       }
 
@@ -343,7 +317,6 @@ export function OurMomentsCarousel() {
   const prev = useCallback(() => {
     if (albumMode !== 'open') return
     if (lightbox) {
-      setDirection(-1)
       setIdx((i) => (i - 1 + moments.length) % moments.length)
       return
     }
@@ -352,14 +325,12 @@ export function OurMomentsCarousel() {
       return
     }
     setShowLeaf(true)
-    setDirection(-1)
     setIdx((i) => i - 1)
   }, [albumMode, idx, lightbox, moments.length, closeAlbumSequence])
 
   const next = useCallback(() => {
     if (albumMode !== 'open') return
     if (lightbox) {
-      setDirection(1)
       setIdx((i) => (i + 1) % moments.length)
       return
     }
@@ -368,7 +339,6 @@ export function OurMomentsCarousel() {
       return
     }
     setShowLeaf(true)
-    setDirection(1)
     setIdx((i) => i + 1)
   }, [albumMode, idx, lightbox, moments.length, closeAlbumSequence])
 
@@ -381,8 +351,8 @@ export function OurMomentsCarousel() {
   }
 
   // Unified Single-Book Sequence:
-  // 1) Brass clasp unbuckles -> 2) Velvet cover swings open (-150deg) ->
-  // 3) Opening title flyleaf immediately turns away (-150deg) to reveal Photograph Page 01!
+  // 1) Brass clasp unbuckles -> 2) Velvet cover swings open ->
+  // 3) Opening title flyleaf turns away to reveal pre-mounted Photograph Page 01!
   const handleOpenAlbum = useCallback(() => {
     if (albumMode !== 'closed') return
 
@@ -402,67 +372,137 @@ export function OurMomentsCarousel() {
 
     setIdx(0)
     setShowLeaf(true)
-    setDirection(1)
     setAlbumMode('opening')
     activeTlRef.current?.kill()
 
     const tl = gsap.timeline({
-      onComplete: () => setAlbumMode('open'),
+      onComplete: () => {
+        if (coverRef.current) gsap.set(coverRef.current, { pointerEvents: 'none', opacity: 0 })
+        if (flyleafRef.current) gsap.set(flyleafRef.current, { pointerEvents: 'none', opacity: 0 })
+        setAlbumMode('open')
+      },
     })
 
-    // Phase 1: Unbuckle & swing open the brass lock clasp cleanly past the cover edge
     if (claspRef.current) {
       tl.to(claspRef.current, { scale: 0.9, duration: 0.12, ease: 'power2.out' }, 0).to(
         claspRef.current,
-        { x: 46, rotateY: 32, scale: 1.04, opacity: 0, duration: 0.28, ease: 'power2.in' },
-        0.12
+        { x: 46, rotateY: 32, scale: 1.04, opacity: 0, duration: 0.24, ease: 'power2.in' },
+        0.1
       )
     }
 
-    // Phase 2: Swing front velvet cover open along left stitched spine, revealing cream title flyleaf underneath
     if (coverRef.current) {
       tl.set(coverRef.current, { pointerEvents: 'none' }, 0).to(
         coverRef.current,
         {
           rotateY: -156,
           opacity: 0,
-          duration: 0.72,
+          duration: 0.64,
           ease: 'power3.inOut',
         },
-        0.22
+        0.18
       )
     }
 
-    // Phase 3: Direct physical page-turn of the Opening Flyleaf directly onto Photograph Page 01!
     if (flyleafRef.current) {
       tl.set(flyleafRef.current, { pointerEvents: 'none' }, 0).to(
         flyleafRef.current,
         {
           rotateY: -158,
           opacity: 0,
-          duration: 0.72,
+          duration: 0.62,
           ease: 'power3.inOut',
         },
-        0.82
+        0.72
       )
     }
 
     activeTlRef.current = tl
   }, [albumMode])
 
-  // Keyboard navigation inside fullscreen lightbox
+  // Keyboard navigation & body scroll lock inside fullscreen lightbox
   useEffect(() => {
     if (!lightbox) return undefined
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setLightbox(false)
       else if (e.key === 'ArrowLeft') prev()
       else if (e.key === 'ArrowRight') next()
     }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
   }, [lightbox, prev, next])
 
   const isInteractiveOpen = albumMode === 'open'
+
+  const lightboxNode = (
+    <AnimatePresence>
+      {lightbox && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full photo viewer"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => setLightbox(false)}
+          className="fixed inset-0 z-[220] flex items-center justify-center overscroll-contain bg-[#3B2632]/94 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]"
+        >
+          <button
+            type="button"
+            onClick={() => setLightbox(false)}
+            aria-label="Close"
+            className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E9C77B] bg-[#FFFDF8] text-[#3D3029] shadow-md active:scale-95"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              prev()
+            }}
+            aria-label="Previous photo"
+            className="mr-2 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E9C77B] bg-[#FFFDF8] text-[#3D3029] shadow-md active:scale-95 sm:mr-3 sm:h-10 sm:w-10"
+          >
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+          </button>
+
+          <motion.img
+            key={activeMoment.id}
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.28 }}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.4}
+            onDragEnd={handleAlbumSwipeEnd}
+            src={activeMoment.src}
+            alt={activeMoment.caption}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[82dvh] max-w-[calc(100vw-7.5rem)] cursor-grab rounded-2xl border-2 border-[#E9C77B] object-contain shadow-2xl sm:max-w-[74vw]"
+          />
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              next()
+            }}
+            aria-label="Next photo"
+            className="ml-2 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E9C77B] bg-[#FFFDF8] text-[#3D3029] shadow-md active:scale-95 sm:ml-3 sm:h-10 sm:w-10"
+          >
+            <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
 
   return (
     <section
@@ -493,7 +533,9 @@ export function OurMomentsCarousel() {
 
         {/* Top-Left & Bottom-Right Transparent Watercolor Ivory Roses */}
         <img
-          src="/images/watercolor-rose-corner.png"
+          src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+          width={900}
+          height={900}
           alt=""
           loading="lazy"
           decoding="async"
@@ -501,7 +543,9 @@ export function OurMomentsCarousel() {
           className="pointer-events-none absolute left-1 top-1 z-[5] h-56 w-56 object-contain object-left-top sm:left-3 sm:top-3 sm:h-76 sm:w-76"
         />
         <img
-          src="/images/watercolor-rose-corner.png"
+          src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+          width={900}
+          height={900}
           alt=""
           loading="lazy"
           decoding="async"
@@ -533,9 +577,9 @@ export function OurMomentsCarousel() {
             )}
           </p>
 
-          {/* ═══ UNIFIED PHYSICAL PHOTO ALBUM (Closed Cover -> Direct Flyleaf Page Turn -> Interactive Pages) ═══ */}
+          {/* ═══ UNIFIED PHYSICAL PHOTO ALBUM (Pre-Mounted Persistent Deck) ═══ */}
           <div className="relative mx-auto mt-7 flex items-center justify-center gap-2 sm:gap-5">
-            {/* Left Page-Turn Arrow (flanks album on sm+, inline controls below on mobile so album fills mobile width) */}
+            {/* Left Page-Turn Arrow */}
             <button
               type="button"
               onClick={prev}
@@ -548,10 +592,10 @@ export function OurMomentsCarousel() {
               <ChevronLeft className="h-4 w-4" />
             </button>
 
-            {/* Shared Bound Velvet Album Body (Enlarged Portrait Proportions) */}
+            {/* Shared Bound Velvet Album Body */}
             <div
               style={{ perspective: '1700px' }}
-              className="relative w-full max-w-[360px] rounded-r-[26px] rounded-l-lg border-2 border-[#C49A58] bg-gradient-to-br from-[#713B48] via-[#592C38] to-[#46202B] p-3 pl-5 shadow-[0_26px_58px_rgba(70,32,43,0.34)] sm:max-w-[540px] sm:p-4 sm:pl-7 md:max-w-[600px]"
+              className="relative w-full max-w-[calc(100%-1rem)] rounded-r-[26px] rounded-l-lg border-2 border-[#C49A58] bg-gradient-to-br from-[#713B48] via-[#592C38] to-[#46202B] p-3 pl-5 shadow-[0_26px_58px_rgba(70,32,43,0.34)] sm:max-w-[540px] sm:p-4 sm:pl-7 md:max-w-[600px]"
             >
               {/* Left Stitched Velvet Spine Gutter */}
               <div
@@ -569,12 +613,12 @@ export function OurMomentsCarousel() {
                 className="pointer-events-none absolute bottom-5 -right-3 top-5 w-1.5 rounded-r-sm border-y border-r border-[#C6A169]/60 bg-[#EFE1C6]"
               />
 
-              {/* Cream Folio Stage Holding Interactive Photo Pages + Opening Flyleaf */}
+              {/* Cream Folio Stage Holding Persistent Pre-Mounted Photo Pages + Opening Flyleaf */}
               <div
                 style={{ perspective: '1600px' }}
                 className="relative h-[430px] w-full rounded-r-xl bg-[#EFE1C6] shadow-[inset_10px_0_18px_-10px_rgba(89,64,79,0.32)] sm:h-[520px] md:h-[560px]"
               >
-                {/* Decorative Back Endpaper Revealed Briefly As Final Page Turns Off */}
+                {/* Decorative Back Endpaper Revealed As Final Page Turns Off */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center rounded-r-xl border border-[#C6A169]/60 bg-gradient-to-br from-[#FBF4E5] via-[#F2E3C6] to-[#E6CFA5] p-6 text-center shadow-[inset_10px_0_18px_-10px_rgba(89,64,79,0.28)]"
@@ -588,25 +632,27 @@ export function OurMomentsCarousel() {
                   </p>
                 </div>
 
-                {/* Layer 1: Underlying Photo Leaf Pages (Always Mounted Inside Album!) */}
-                <AnimatePresence mode="popLayout" custom={direction} initial={false}>
-                  {showLeaf && (
-                    <AlbumLeafPage
-                      key={activeMoment.id}
-                      moment={activeMoment}
-                      monogram={config.couple.monogram}
-                      totalCount={moments.length}
-                      idx={idx}
-                      direction={direction}
-                      interactive={isInteractiveOpen}
-                      onNext={next}
-                      onPrev={prev}
-                      onOpenLightbox={() => setLightbox(true)}
-                    />
-                  )}
-                </AnimatePresence>
+                {/* Layer 1: All Photo Leaf Pages Stay Mounted & Pre-Decoded */}
+                {moments.map((moment, pageIdx) => (
+                  <AlbumLeafPage
+                    key={moment.id}
+                    moment={moment}
+                    monogram={config.couple.monogram}
+                    totalCount={moments.length}
+                    pageIdx={pageIdx}
+                    activeIdx={idx}
+                    showAllLeaves={showLeaf}
+                    imgRefCallback={(el) => {
+                      if (el) imgRefs.current[moment.id] = el
+                    }}
+                    interactive={isInteractiveOpen}
+                    onNext={next}
+                    onPrev={prev}
+                    onOpenLightbox={() => setLightbox(true)}
+                  />
+                ))}
 
-                {/* Layer 2: Cream Opening Title Flyleaf (Turns Left Automatically Right After Cover Opens!) */}
+                {/* Layer 2: Cream Opening Title Flyleaf */}
                 <div
                   ref={flyleafRef}
                   aria-hidden="true"
@@ -614,6 +660,7 @@ export function OurMomentsCarousel() {
                     transformOrigin: 'left center',
                     transformStyle: 'preserve-3d',
                     backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
                   }}
                   className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center rounded-r-xl rounded-l-xs border border-[#C6A169]/80 bg-gradient-to-br from-[#FFFDF8] via-[#FAF1DF] to-[#EFE1C6] p-6 text-center shadow-[inset_10px_0_18px_-10px_rgba(89,64,79,0.28)]"
                 >
@@ -632,7 +679,7 @@ export function OurMomentsCarousel() {
                 </div>
               </div>
 
-              {/* Layer 3: Swinging 3D Velvet Hardcover Front Book Cover + Unclipping Right Brass Clasp */}
+              {/* Layer 3: Swinging 3D Velvet Hardcover Front Book Cover + Right Brass Clasp */}
               <div
                 ref={coverRef}
                 onClick={handleOpenAlbum}
@@ -649,17 +696,15 @@ export function OurMomentsCarousel() {
                   transformOrigin: 'left center',
                   transformStyle: 'preserve-3d',
                   backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
                 }}
                 className={`group absolute inset-0 z-40 flex flex-col items-center justify-between overflow-visible rounded-r-[20px] rounded-l-md border-2 border-[#C49A58] bg-gradient-to-br from-[#713B48] via-[#5D2E3A] to-[#46202B] px-6 py-9 text-center text-[#FFFDF8] shadow-[14px_20px_38px_rgba(70,32,43,0.34)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9C77B] ${albumMode === 'closed' ? 'cursor-pointer' : 'pointer-events-none'
                   }`}
               >
-                {/* Stitched Velvet Cover Spine */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-y-0 left-0 w-5 rounded-l-md border-r border-[#E9C77B]/40 bg-gradient-to-r from-[#381620] via-[#562533] to-transparent"
                 />
-
-                {/* Double Gold Foil Embossed Cover Frame */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-3.5 left-7 rounded-r-xl rounded-l-sm border border-[#E9C77B]/70"
@@ -704,7 +749,6 @@ export function OurMomentsCarousel() {
                   </span>
                 </div>
 
-                {/* Right Brass & Gold Lock Clasp (unclipped during slide-out unlock) */}
                 <div
                   ref={claspRef}
                   aria-hidden="true"
@@ -729,14 +773,14 @@ export function OurMomentsCarousel() {
             </button>
           </div>
 
-          {/* Mobile Page-Turn Arrows Row (keeps mobile album full-width) */}
+          {/* Mobile Page-Turn Arrows Row */}
           {isInteractiveOpen && (
             <div className="mt-5 flex items-center justify-center gap-4 sm:hidden">
               <button
                 type="button"
                 onClick={prev}
                 aria-label="Turn to previous album page"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#C6A169] bg-[#FFFDF8] text-[#4A3D36] shadow-md"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#C6A169] bg-[#FFFDF8] text-[#4A3D36] shadow-md active:scale-95"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -747,7 +791,7 @@ export function OurMomentsCarousel() {
                 type="button"
                 onClick={next}
                 aria-label="Turn to next album page"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#C6A169] bg-[#FFFDF8] text-[#4A3D36] shadow-md"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#C6A169] bg-[#FFFDF8] text-[#4A3D36] shadow-md active:scale-95"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -756,66 +800,7 @@ export function OurMomentsCarousel() {
         </div>
       </motion.div>
 
-      {/* Fullscreen Lightbox with Swipe & Keyboard Support */}
-      <AnimatePresence>
-        {lightbox && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightbox(false)}
-            className="fixed inset-0 z-[180] flex items-center justify-center bg-[#3B2632]/92 p-4"
-          >
-            <button
-              type="button"
-              onClick={() => setLightbox(false)}
-              aria-label="Close"
-              className="absolute right-5 top-5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E9C77B] bg-[#FFFDF8] text-[#3D3029]"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                prev()
-              }}
-              aria-label="Previous photo"
-              className="mr-3 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E9C77B] bg-[#FFFDF8] text-[#3D3029] shadow-md"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-
-            <motion.img
-              key={activeMoment.id}
-              initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.35 }}
-              drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.4}
-              onDragEnd={handleAlbumSwipeEnd}
-              src={activeMoment.src}
-              alt={activeMoment.caption}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[82vh] max-w-[74vw] cursor-grab rounded-2xl border-2 border-[#E9C77B] object-contain shadow-2xl"
-            />
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                next()
-              }}
-              aria-label="Next photo"
-              className="ml-3 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E9C77B] bg-[#FFFDF8] text-[#3D3029] shadow-md"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {typeof document !== 'undefined' ? createPortal(lightboxNode, document.body) : null}
     </section>
   )
 }

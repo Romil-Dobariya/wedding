@@ -4,5 +4,19 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/wedding/',
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'react-vendor', test: /node_modules[\\/](react|react-dom)[\\/]/ },
+            { name: 'motion-vendor', test: /node_modules[\\/](framer-motion|gsap)[\\/]/ },
+            { name: 'icons-vendor', test: /node_modules[\\/]lucide-react[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 })

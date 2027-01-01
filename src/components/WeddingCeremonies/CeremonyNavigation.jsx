@@ -35,7 +35,7 @@ export function CeremonyNavigation({
             type="button"
             onClick={() => onSelectIndex(idx)}
             aria-current={isActive ? 'step' : undefined}
-            className={`relative flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#98713B] sm:gap-2 sm:px-4 sm:py-2 ${
+            className={`relative flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-left transition-colors duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#98713B] sm:gap-2 sm:px-4 sm:py-2 ${
               isActive
                 ? 'border-[#713B48] text-[#FAF7F0]'
                 : 'border-[#C6A46B]/55 bg-[#FAF7F0]/90 text-[#59404F] hover:border-[#98713B] hover:bg-[#F2E8D8]/90'

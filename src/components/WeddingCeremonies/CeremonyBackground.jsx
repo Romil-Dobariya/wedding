@@ -1,4 +1,5 @@
-import { getJourneyTheme } from './weddingCeremoniesData'
+import { memo } from 'react'
+import { CEREMONY_JOURNEY_THEMES } from './weddingCeremoniesData'
 
 const HALDI_PETALS = [
   { id: 'hp1', left: '9%', top: '18%', color: '#F5C953', size: 12, delay: '0s', mobile: true },
@@ -16,34 +17,43 @@ const FAIRY_LIGHTS = [
   { id: 'fl6', left: '86%', top: '80%', size: 7, delay: '0.6s', mobile: true },
 ]
 
+const THEME_ENTRIES = Object.entries(CEREMONY_JOURNEY_THEMES)
+
 /**
  * Lightweight Adaptive Atmosphere Backdrop:
- * Pure CSS opacity transitions without SVG filter rasterization orAnimatePresence unmounts,
- * keeping ceremony switches smooth at 60fps on mobile and desktop.
+ * Pre-mounts each ceremony's gradient layer and crossfades via pure GPU opacity
+ * instead of repainting radial gradients on the main thread.
  */
-export function CeremonyBackground({ ceremonyId = 'haldi', index = 0 }) {
-  const theme = getJourneyTheme(ceremonyId, index)
-
+export const CeremonyBackground = memo(function CeremonyBackground({ ceremonyId = 'haldi' }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      {/* Smooth Adaptive Background Tint */}
-      <div
-        style={{ background: theme.atmosphereBg }}
-        className="absolute inset-0 transition-all duration-500 ease-out"
-      />
+      {/* GPU-Only Opacity Crossfade Background Layers */}
+      {THEME_ENTRIES.map(([id, item]) => (
+        <div
+          key={id}
+          style={{ background: item.atmosphereBg }}
+          className={`absolute inset-0 transition-opacity duration-500 ease-out ${
+            ceremonyId === id ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ))}
 
       {/* Delicate Watercolor Corner Roses */}
       <img
-        src="/images/watercolor-rose-corner.png"
+        src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+        width={900}
+        height={900}
         alt=""
-        loading="eager"
+        loading="lazy"
         decoding="async"
         className="journey-leaf-sway absolute -left-3 -top-3 h-36 w-36 object-contain object-left-top opacity-70 sm:left-1 sm:top-1 sm:h-52 sm:w-52"
       />
       <img
-        src="/images/watercolor-rose-corner.png"
+        src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+        width={900}
+        height={900}
         alt=""
-        loading="eager"
+        loading="lazy"
         decoding="async"
         className="journey-leaf-sway absolute -bottom-3 -right-3 h-36 w-36 rotate-180 object-contain object-left-top opacity-70 sm:bottom-1 sm:right-1 sm:h-52 sm:w-52"
         style={{ animationDelay: '-2.5s' }}
@@ -102,4 +112,4 @@ export function CeremonyBackground({ ceremonyId = 'haldi', index = 0 }) {
       </div>
     </div>
   )
-}
+})

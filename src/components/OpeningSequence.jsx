@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import { ChevronDown, Sparkles } from 'lucide-react'
 import { useWeddingConfig } from '../context/WeddingCustomizationContext'
@@ -106,7 +106,7 @@ function CornerGoldLotus({ className = '' }) {
 }
 
 /* Animated Dark Ornate Royal Circle + Centered Triple-Gold Jewel-Filigree Hexagon (Zero Leaves) */
-function AnimatedHexagonFloralFrame({ animateStart }) {
+function AnimatedHexagonFloralFrame({ animateStart, reducedMotion = false }) {
   const hexOuter = '300,68 501,184 501,416 300,532 99,416 99,184'
   const hexMid = '300,79 491,189.5 491,410.5 300,521 109,410.5 109,189.5'
   const hexInner = '300,90 482,195 482,405 300,510 118,405 118,195'
@@ -154,13 +154,15 @@ function AnimatedHexagonFloralFrame({ animateStart }) {
           initial={{ scale: 0.88, rotate: -30, opacity: 0 }}
           animate={
             animateStart
-              ? { scale: 1, rotate: 330, opacity: 1 }
+              ? reducedMotion
+                ? { scale: 1, rotate: 0, opacity: 1 }
+                : { scale: 1, rotate: 330, opacity: 1 }
               : { scale: 0.88, rotate: -30, opacity: 0 }
           }
           transition={{
-            scale: { duration: 1.05, delay: 0.2, ease: [0.22, 1, 0.36, 1] },
-            opacity: { duration: 0.85, delay: 0.2 },
-            rotate: { duration: 72, repeat: Infinity, ease: 'linear' },
+            scale: { duration: reducedMotion ? 0.2 : 1.05, delay: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] },
+            opacity: { duration: reducedMotion ? 0.2 : 0.85, delay: reducedMotion ? 0 : 0.2 },
+            rotate: reducedMotion ? { duration: 0 } : { duration: 72, repeat: Infinity, ease: 'linear' },
           }}
         >
           {/* Dark Espresso/Bronze Ring Body (r=248 to r=290) */}
@@ -275,10 +277,13 @@ function ViewportWatercolorRoses({ animateStart }) {
       <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-radial from-[#F2EAE0]/70 via-[#F2EAE0]/25 to-transparent" />
       <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-radial from-[#F2EAE0]/70 via-[#F2EAE0]/25 to-transparent" />
 
-      {/* Top-Left Real Watercolor Ivory Rose Bouquet — Transparent PNG */}
+      {/* Top-Left Real Watercolor Ivory Rose Bouquet — Optimized Transparent WebP */}
       <motion.img
-        src="/images/watercolor-rose-corner.png"
+        src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+        width={900}
+        height={900}
         alt=""
+        fetchPriority="high"
         decoding="async"
         initial={{ scale: 0.45, x: -40, y: -40, opacity: 0 }}
         animate={animateStart ? { scale: 1, x: 0, y: 0, opacity: 1 } : { scale: 0.45, x: -40, y: -40, opacity: 0 }}
@@ -286,10 +291,13 @@ function ViewportWatercolorRoses({ animateStart }) {
         className="absolute left-0 top-0 h-52 w-52 object-contain object-left-top will-change-transform sm:h-[420px] sm:w-[420px] md:h-[500px] md:w-[500px]"
       />
 
-      {/* Bottom-Right Real Watercolor Ivory Rose Bouquet — Transparent PNG */}
+      {/* Bottom-Right Real Watercolor Ivory Rose Bouquet — Optimized Transparent WebP */}
       <motion.img
-        src="/images/watercolor-rose-corner.png"
+        src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+        width={900}
+        height={900}
         alt=""
+        fetchPriority="high"
         decoding="async"
         initial={{ scale: 0.45, x: 40, y: 40, opacity: 0, rotate: 180 }}
         animate={
@@ -305,7 +313,7 @@ function ViewportWatercolorRoses({ animateStart }) {
 }
 
 /* Kept Unchanged: Royal Crimson-Maroon Damask Curved Door & Golden Mandala */
-function RoyalMaroonMandalaDoors({ stage, onOpen }) {
+function RoyalMaroonMandalaDoors({ stage, onOpen, reducedMotion = false }) {
   const isOpening = stage === 'door_opening' || stage === 'hero_revealed'
 
   return (
@@ -334,12 +342,16 @@ function RoyalMaroonMandalaDoors({ stage, onOpen }) {
         />
 
         <motion.div
-          initial={{ scale: 0.75, rotate: -30 }}
-          animate={{ scale: 1, rotate: 360 }}
-          transition={{
-            scale: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
-            rotate: { duration: 60, repeat: Infinity, ease: 'linear' },
-          }}
+          initial={{ scale: reducedMotion ? 1 : 0.75, rotate: reducedMotion ? 0 : -30 }}
+          animate={reducedMotion ? { scale: 1, rotate: 0 } : { scale: 1, rotate: 360 }}
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : {
+                  scale: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
+                  rotate: { duration: 60, repeat: Infinity, ease: 'linear' },
+                }
+          }
           className="pointer-events-none absolute right-[-22%] top-1/2 h-[260px] w-[260px] -translate-y-1/2 will-change-transform sm:right-[-4%] sm:h-[480px] sm:w-[480px]"
         >
           <GoldenMandala className="h-full w-full" />
@@ -431,11 +443,11 @@ function RoyalMaroonMandalaDoors({ stage, onOpen }) {
           type="button"
           onClick={onOpen}
           aria-label="Tap mandala to open royal wedding doors"
-          className="pointer-events-auto absolute left-[67%] top-1/2 flex -translate-x-1/2 -translate-y-1/2 touch-manipulation cursor-pointer flex-col items-center focus:outline-none sm:left-[72%]"
+          className="pointer-events-auto absolute left-[67%] top-1/2 flex -translate-x-1/2 -translate-y-1/2 touch-manipulation cursor-pointer flex-col items-center transition-transform active:scale-95 focus:outline-none sm:left-[72%]"
         >
           <motion.div
-            animate={{ rotate: -360 }}
-            transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+            animate={reducedMotion ? undefined : { rotate: -360 }}
+            transition={reducedMotion ? undefined : { duration: 28, repeat: Infinity, ease: 'linear' }}
             className="h-32 w-32 will-change-transform sm:h-48 sm:w-48"
           >
             <GoldenMandala className="h-full w-full" />
@@ -460,13 +472,24 @@ export function OpeningSequence({ isIntroDone, onFinishIntro }) {
   const [stage, setStage] = useState('doors')
   const { config } = useWeddingConfig()
   const { couple } = config
+  const reducedMotion = useReducedMotion()
+  const timersRef = useRef([])
+
+  useEffect(() => {
+    const timers = timersRef.current
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id))
+      timers.length = 0
+    }
+  }, [])
 
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
   const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [7, -7]), { stiffness: 180, damping: 20 })
   const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-7, 7]), { stiffness: 180, damping: 20 })
 
-  const handleCardMouseMove = (e) => {
+  const handleCardPointerMove = (e) => {
+    if (reducedMotion || e.pointerType !== 'mouse') return
     const rect = e.currentTarget.getBoundingClientRect()
     mouseX.set((e.clientX - rect.left) / rect.width - 0.5)
     mouseY.set((e.clientY - rect.top) / rect.height - 0.5)
@@ -478,6 +501,7 @@ export function OpeningSequence({ isIntroDone, onFinishIntro }) {
   }
 
   const handleShowerBlessings = () => {
+    if (reducedMotion) return
     try {
       confetti({
         particleCount: 38,
@@ -495,13 +519,17 @@ export function OpeningSequence({ isIntroDone, onFinishIntro }) {
     if (stage !== 'doors') return
     setStage('door_opening')
 
-    window.setTimeout(handleShowerBlessings, 220)
+    if (!reducedMotion) {
+      timersRef.current.push(window.setTimeout(handleShowerBlessings, 220))
+    }
 
     // Let the 0.85s 3D doors finish swinging open cleanly before revealing scroll section below
-    window.setTimeout(() => {
-      setStage('hero_revealed')
-      onFinishIntro()
-    }, 840)
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setStage('hero_revealed')
+        onFinishIntro()
+      }, reducedMotion ? 120 : 840)
+    )
   }
 
   const animActive = stage !== 'doors'
@@ -517,12 +545,12 @@ export function OpeningSequence({ isIntroDone, onFinishIntro }) {
       {/* ═══ AFTER DOOR OPENS: DARK ORNATE CIRCLE ENCLOSING HEXAGONAL GOLD FRAME ═══ */}
       <div style={{ perspective: '1300px' }} className="relative z-10 mx-auto flex w-full max-w-[380px] flex-col items-center justify-center px-2 sm:max-w-[660px] sm:px-4">
         <motion.div
-          onMouseMove={handleCardMouseMove}
-          onMouseLeave={handleCardMouseLeave}
+          onPointerMove={handleCardPointerMove}
+          onPointerLeave={handleCardMouseLeave}
           style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
           className="relative flex aspect-square w-[min(92vw,365px)] flex-col items-center justify-center px-10 py-10 sm:w-[590px] sm:px-20 sm:py-16"
         >
-          <AnimatedHexagonFloralFrame animateStart={animActive} />
+          <AnimatedHexagonFloralFrame animateStart={animActive} reducedMotion={reducedMotion} />
 
           <motion.div
             initial={{ opacity: 0, y: 18, scale: 0.95 }}
@@ -600,7 +628,7 @@ export function OpeningSequence({ isIntroDone, onFinishIntro }) {
 
       {/* ═══ STAGE 1 & 2: ROYAL CRIMSON-MAROON DAMASK & GOLDEN MANDALA DOORS (UNCHANGED) ═══ */}
       {stage !== 'hero_revealed' && (
-        <RoyalMaroonMandalaDoors stage={stage} onOpen={handleOpenDoors} />
+        <RoyalMaroonMandalaDoors stage={stage} onOpen={handleOpenDoors} reducedMotion={reducedMotion} />
       )}
     </section>
   )

@@ -68,19 +68,18 @@
     overflow-x: clip;
   }
 
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-
   body {
     background: var(--site-bg);
     transition: background 0.5s ease;
     overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1,
@@ -228,4 +227,12 @@
 ::-webkit-scrollbar-thumb {
   background: #c9b59a;
   border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-butterfly-rise,
+  .animate-wing-beat,
+  .animate-water-ripple {
+    animation: none !important;
+  }
 }

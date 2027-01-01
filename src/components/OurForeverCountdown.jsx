@@ -85,8 +85,77 @@ function FlipCard3D({ label, value, index, scrollYProgress, reducedMotion }) {
   )
 }
 
+function CountdownUnitsGrid({ isoDate, sectionRef, scrollYProgress, reducedMotion }) {
+  const [time, setTime] = useState(() => getLeft(isoDate))
+
+  useEffect(() => {
+    let intervalId = null
+    let inView = true
+
+    const syncTick = () => setTime(getLeft(isoDate))
+    const startTimer = () => {
+      if (intervalId !== null) return
+      syncTick()
+      intervalId = window.setInterval(syncTick, 1000)
+    }
+    const stopTimer = () => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId)
+        intervalId = null
+      }
+    }
+
+    const updateActivity = () => {
+      if (document.visibilityState === 'visible' && inView) startTimer()
+      else stopTimer()
+    }
+
+    let io
+    if (typeof IntersectionObserver !== 'undefined' && sectionRef.current) {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting
+          updateActivity()
+        },
+        { rootMargin: '120px 0px' }
+      )
+      io.observe(sectionRef.current)
+    }
+
+    document.addEventListener('visibilitychange', updateActivity)
+    updateActivity()
+
+    return () => {
+      stopTimer()
+      io?.disconnect()
+      document.removeEventListener('visibilitychange', updateActivity)
+    }
+  }, [isoDate, sectionRef])
+
+  const units = [
+    { label: 'DAYS', value: time.days },
+    { label: 'HOURS', value: time.hours },
+    { label: 'MINUTES', value: time.minutes },
+    { label: 'SECONDS', value: time.seconds },
+  ]
+
+  return (
+    <div className="mt-6 grid grid-cols-4 gap-2.5 sm:gap-4" aria-live="off">
+      {units.map((u, idx) => (
+        <FlipCard3D
+          key={u.label}
+          label={u.label}
+          value={u.value}
+          index={idx}
+          scrollYProgress={scrollYProgress}
+          reducedMotion={reducedMotion}
+        />
+      ))}
+    </div>
+  )
+}
+
 export function OurForeverCountdown() {
-  const [time, setTime] = useState(() => getLeft(WEDDING_CONFIG.mainWedding.isoDate))
   const sectionRef = useRef(null)
   const reducedMotion = useReducedMotion()
 
@@ -101,20 +170,6 @@ export function OurForeverCountdown() {
   const haloRotate = useTransform(scrollYProgress, [0, 1], [-18, 18])
   const haloOpacity = useTransform(scrollYProgress, [0.05, 0.45, 0.55, 0.95], [0.25, 0.85, 0.85, 0.25])
   const accentLineScale = useTransform(scrollYProgress, [0.12, 0.48], [0.25, 1])
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setTime(getLeft(WEDDING_CONFIG.mainWedding.isoDate))
-    }, 1000)
-    return () => window.clearInterval(id)
-  }, [])
-
-  const units = [
-    { label: 'DAYS', value: time.days },
-    { label: 'HOURS', value: time.hours },
-    { label: 'MINUTES', value: time.minutes },
-    { label: 'SECONDS', value: time.seconds },
-  ]
 
   return (
     <section
@@ -183,18 +238,12 @@ export function OurForeverCountdown() {
             <RoseCrestDivider className="my-4" />
           </motion.div>
 
-          <div className="mt-6 grid grid-cols-4 gap-2.5 sm:gap-4" aria-live="polite">
-            {units.map((u, idx) => (
-              <FlipCard3D
-                key={u.label}
-                label={u.label}
-                value={u.value}
-                index={idx}
-                scrollYProgress={scrollYProgress}
-                reducedMotion={reducedMotion}
-              />
-            ))}
-          </div>
+          <CountdownUnitsGrid
+            isoDate={WEDDING_CONFIG.mainWedding.isoDate}
+            sectionRef={sectionRef}
+            scrollYProgress={scrollYProgress}
+            reducedMotion={reducedMotion}
+          />
 
           <motion.p
             initial={reducedMotion ? false : { opacity: 0, y: 8 }}

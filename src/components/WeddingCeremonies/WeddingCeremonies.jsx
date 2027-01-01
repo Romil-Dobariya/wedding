@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { useWeddingConfig } from '../../context/WeddingCustomizationContext'
 import { CeremonyBackground } from './CeremonyBackground'
 import { CeremonyNavigation } from './CeremonyNavigation'
 import { CeremonyExperience } from './CeremonyExperience'
-import { CEREMONY_JOURNEY_THEMES } from './weddingCeremoniesData'
 import './weddingCeremonies.css'
 
 /**
@@ -19,49 +18,24 @@ export function WeddingCeremonies() {
   const [overviewOpen, setOverviewOpen] = useState(false)
   const sectionRootRef = useRef(null)
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined
-    const imgs = Object.values(CEREMONY_JOURNEY_THEMES).map((item) => {
-      const img = new Image()
-      img.src = item.photo
-      return img
-    })
-    return () => {
-      imgs.length = 0
-    }
-  }, [])
-
   const activeCeremony = celebrations[activeIndex] || celebrations[0]
   const count = celebrations.length
 
-  const ensureTopVisibleOnlyIfScrolledPast = useCallback(() => {
-    const el = sectionRootRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    // Only bring start of section gently into view if user scrolled well past the header on mobile
-    if (rect.top < -24) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }, [])
-
   const handleSelectIndex = useCallback(
-    (idx, shouldCheckScroll = false) => {
+    (idx) => {
       if (!count) return
       setActiveIndex(((idx % count) + count) % count)
-      if (shouldCheckScroll) {
-        ensureTopVisibleOnlyIfScrolledPast()
-      }
     },
-    [count, ensureTopVisibleOnlyIfScrolledPast]
+    [count]
   )
 
   const handlePrev = useCallback(() => {
-    handleSelectIndex(activeIndex - 1, true)
-  }, [activeIndex, handleSelectIndex])
+    setActiveIndex((prev) => (count ? (prev - 1 + count) % count : 0))
+  }, [count])
 
   const handleNext = useCallback(() => {
-    handleSelectIndex(activeIndex + 1, true)
-  }, [activeIndex, handleSelectIndex])
+    setActiveIndex((prev) => (count ? (prev + 1) % count : 0))
+  }, [count])
 
   const handleKeyDown = useCallback(
     (e) => {

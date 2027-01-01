@@ -41,7 +41,7 @@ export function CeremonyControls({
       <button
         type="button"
         onClick={onOpenOverview}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#98713B]/70 bg-[#F2E8D8]/85 px-3.5 py-2 text-[9px] font-semibold tracking-[0.16em] text-[#713B48] uppercase shadow-xs transition hover:scale-[1.02] hover:border-[#713B48] hover:bg-[#713B48] hover:text-[#FAF7F0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#98713B] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-[10px] sm:tracking-[0.2em]"
+        className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[#98713B]/70 bg-[#F2E8D8]/85 px-3.5 py-2 text-[9px] font-semibold tracking-[0.16em] text-[#713B48] uppercase shadow-xs transition hover:scale-[1.02] hover:border-[#713B48] hover:bg-[#713B48] hover:text-[#FAF7F0] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#98713B] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-[10px] sm:tracking-[0.2em]"
       >
         <Compass className="h-3.5 w-3.5" />
         <span className="sm:hidden">All ({count})</span>

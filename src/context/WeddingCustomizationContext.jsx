@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { WEDDING_CONFIG } from '../config/weddingConfig'
 
 const STORAGE_KEY = 'wedding_custom_options_v4'
@@ -14,22 +14,23 @@ export const DEFAULT_CUSTOM_OPTIONS = {
   fontStyle: 'script',    // 'script' | 'serif' | 'editorial'
 }
 
+function readInitialOptions() {
+  if (typeof window === 'undefined') return DEFAULT_CUSTOM_OPTIONS
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY)
+    if (saved) {
+      return { ...DEFAULT_CUSTOM_OPTIONS, ...JSON.parse(saved) }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return DEFAULT_CUSTOM_OPTIONS
+}
+
 const WeddingContext = createContext(null)
 
 export function WeddingCustomizationProvider({ children }) {
-  const [options, setOptions] = useState(DEFAULT_CUSTOM_OPTIONS)
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY)
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        setOptions((prev) => ({ ...prev, ...parsed }))
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, [])
+  const [options, setOptions] = useState(readInitialOptions)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', options.theme)
@@ -41,18 +42,18 @@ export function WeddingCustomizationProvider({ children }) {
     }
   }, [options])
 
-  const updateOption = (key, value) => {
+  const updateOption = useCallback((key, value) => {
     setOptions((prev) => ({ ...prev, [key]: value }))
-  }
+  }, [])
 
-  const resetOptions = () => {
+  const resetOptions = useCallback(() => {
     setOptions(DEFAULT_CUSTOM_OPTIONS)
     try {
       window.localStorage.removeItem(STORAGE_KEY)
     } catch {
       // Ignore
     }
-  }
+  }, [])
 
   const config = useMemo(() => {
     const groom = WEDDING_CONFIG.couple.groomName
@@ -74,8 +75,13 @@ export function WeddingCustomizationProvider({ children }) {
     }
   }, [])
 
+  const contextValue = useMemo(
+    () => ({ options, updateOption, resetOptions, config }),
+    [options, updateOption, resetOptions, config]
+  )
+
   return (
-    <WeddingContext.Provider value={{ options, updateOption, resetOptions, config }}>
+    <WeddingContext.Provider value={contextValue}>
       {children}
     </WeddingContext.Provider>
   )

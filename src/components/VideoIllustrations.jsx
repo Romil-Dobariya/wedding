@@ -20,7 +20,9 @@ export function ScallopedArchFrame({ className = '', stroke = '#C6A169', showTop
       {/* Top-Left & Bottom-Right Transparent Watercolor Ivory Roses */}
       {showTopFlower && (
         <img
-          src="/images/watercolor-rose-corner.png"
+          src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+          width={900}
+          height={900}
           alt=""
           loading="lazy"
           decoding="async"
@@ -29,7 +31,9 @@ export function ScallopedArchFrame({ className = '', stroke = '#C6A169', showTop
         />
       )}
       <img
-        src="/images/watercolor-rose-corner.png"
+        src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+        width={900}
+        height={900}
         alt=""
         loading="lazy"
         decoding="async"

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, Heart } from 'lucide-react'
 import { useWeddingConfig } from '../context/WeddingCustomizationContext'
 import { FloatingButterfly, RoseCrestDivider, ScallopedArchFrame } from './VideoIllustrations'
@@ -7,18 +7,30 @@ export function ThankYouButterflyFinale({ onScrollTop }) {
   const { config } = useWeddingConfig()
   const { couple, mainWedding } = config
   const [butterflies, setButterflies] = useState([])
+  const timersRef = useRef([])
+  const seqRef = useRef(0)
+
+  useEffect(() => {
+    const timers = timersRef.current
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id))
+      timers.length = 0
+    }
+  }, [])
 
   const handleSendBlessing = () => {
-    const id = Date.now()
+    seqRef.current += 1
+    const id = seqRef.current
     const batch = [
       { id: `${id}-1`, left: '42%', color: '#E8C5C0' },
       { id: `${id}-2`, left: '50%', color: '#F3E1B9' },
       { id: `${id}-3`, left: '58%', color: '#D8A6A1' },
     ]
     setButterflies((prev) => [...prev.slice(-9), ...batch])
-    setTimeout(() => {
+    const tid = window.setTimeout(() => {
       setButterflies((prev) => prev.filter((b) => !batch.some((x) => x.id === b.id)))
     }, 4500)
+    timersRef.current.push(tid)
   }
 
   return (

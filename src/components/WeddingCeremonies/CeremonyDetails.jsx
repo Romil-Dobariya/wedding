@@ -96,7 +96,7 @@ export function CeremonyDetails({
             <dt className="text-[8px] font-semibold tracking-[0.2em] text-[#80603C] uppercase sm:text-[9px]">
               Venue
             </dt>
-            <dd className="mt-0.5 truncate font-serif text-xs font-semibold text-[#59404F] sm:text-base">
+            <dd className="mt-0.5 font-serif text-xs font-semibold leading-snug text-[#59404F] sm:text-base">
               {ceremony.venue}
             </dd>
           </div>

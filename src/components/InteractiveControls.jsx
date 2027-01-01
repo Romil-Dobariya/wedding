@@ -11,7 +11,7 @@ export function InteractiveControls({ onReplayOpening, showNav, showFullNav = fa
   return (
     <>
       {/* Top-Right Replay Opening Button */}
-      <div className="fixed right-3 top-3 z-[140] flex items-center rounded-full border border-[#98713B]/75 bg-[#FFFDF8]/95 px-3.5 py-1.5 shadow-sm transition-shadow hover:shadow-md sm:right-5 sm:top-4">
+      <div className="fixed right-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] z-[140] flex items-center rounded-full border border-[#98713B]/75 bg-[#FFFDF8]/95 px-3.5 py-2 shadow-sm transition-shadow hover:shadow-md sm:right-5 sm:top-4 sm:py-1.5">
         <motion.button
           type="button"
           onClick={onReplayOpening}

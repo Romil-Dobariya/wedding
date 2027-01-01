@@ -100,25 +100,25 @@ export const WEDDING_CONFIG = {
   moments: [
     {
       id: 1,
-      src: '/images/wedding-couple.jpg',
+      src: `${import.meta.env.BASE_URL}images/wedding-couple.webp`,
       caption: 'Hand in Hand, Forever',
       objectPosition: '50% 48%',
     },
     {
       id: 2,
-      src: '/images/couple2.jpeg',
+      src: `${import.meta.env.BASE_URL}images/couple2.webp`,
       caption: 'Side by Side, Heart to Heart',
       objectPosition: '50% 34%',
     },
     {
       id: 3,
-      src: '/images/couple.jpeg',
+      src: `${import.meta.env.BASE_URL}images/couple.webp`,
       caption: 'Two Souls, One Forever',
       objectPosition: '50% 28%',
     },
     {
       id: 4,
-      src: '/images/mehendi-hands.jpg',
+      src: `${import.meta.env.BASE_URL}images/mehendi-hands.webp`,
       caption: 'Promises in Bloom',
       objectPosition: '50% 54%',
     },
@@ -132,8 +132,8 @@ export const WEDDING_CONFIG = {
   },
 
   guestAccess: {
-    enabled: true,
-    inviteCode: '200127',
+    enabled: false,
+    inviteCode: '',
   },
 
   getGoogleCalendarUrl({ name, isoStart, isoEnd, venue }) {
