@@ -70,9 +70,8 @@ function AlbumLeafPage({
           : 'transform 580ms cubic-bezier(0.28, 0.84, 0.32, 1), opacity 220ms ease-out 0ms',
         pointerEvents: isActive && interactive ? 'auto' : 'none',
       }}
-      className={`absolute inset-0 will-change-transform ${
-        isActive && interactive ? 'cursor-grab active:cursor-grabbing' : ''
-      }`}
+      className={`absolute inset-0 will-change-transform ${isActive && interactive ? 'cursor-grab active:cursor-grabbing' : ''
+        }`}
     >
       {/* Inner Anchored-Spine Curl Wrapper (Swipe curls active page corner cleanly without detaching spine) */}
       <motion.div
