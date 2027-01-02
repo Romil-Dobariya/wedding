@@ -348,9 +348,9 @@ function RoyalMaroonMandalaDoors({ stage, onOpen, reducedMotion = false }) {
             reducedMotion
               ? { duration: 0 }
               : {
-                  scale: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
-                  rotate: { duration: 60, repeat: Infinity, ease: 'linear' },
-                }
+                scale: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
+                rotate: { duration: 60, repeat: Infinity, ease: 'linear' },
+              }
           }
           className="pointer-events-none absolute right-[-22%] top-1/2 h-[260px] w-[260px] -translate-y-1/2 will-change-transform sm:right-[-4%] sm:h-[480px] sm:w-[480px]"
         >
@@ -600,18 +600,6 @@ export function OpeningSequence({ isIntroDone, onFinishIntro }) {
           transition={{ duration: 0.75, delay: 1.25 }}
           className="relative z-20 mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8"
         >
-          <motion.button
-            type="button"
-            onClick={handleShowerBlessings}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            style={{ backgroundColor: 'var(--pill-tint)' }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#B1843B] px-5 py-2.5 text-[10px] font-semibold tracking-[0.2em] text-[#5C3F18] uppercase shadow-sm"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[#986D2A]" />
-            Sparkle
-          </motion.button>
-
           {isIntroDone && (
             <motion.a
               href="#invitation"

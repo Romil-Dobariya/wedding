@@ -1,7 +1,4 @@
-import { motion } from 'framer-motion'
-import { RotateCcw } from 'lucide-react'
-
-export function InteractiveControls({ onReplayOpening, showNav, showFullNav = false, onNavigateSection }) {
+export function InteractiveControls({ showNav, showFullNav = false, onNavigateSection }) {
   const handleAnchorClick = (e, id) => {
     if (!onNavigateSection) return
     e.preventDefault()
@@ -10,21 +7,6 @@ export function InteractiveControls({ onReplayOpening, showNav, showFullNav = fa
 
   return (
     <>
-      {/* Top-Right Replay Opening Button */}
-      <div className="fixed right-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] z-[140] flex items-center rounded-full border border-[#98713B]/75 bg-[#FFFDF8]/95 px-3.5 py-2 shadow-sm transition-shadow hover:shadow-md sm:right-5 sm:top-4 sm:py-1.5">
-        <motion.button
-          type="button"
-          onClick={onReplayOpening}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.96 }}
-          title="Replay Opening & Card Entrance"
-          className="group inline-flex cursor-pointer items-center gap-1.5 text-[9px] font-semibold tracking-[0.18em] text-[#4E3412] uppercase transition hover:text-[#713B48] focus:outline-none"
-        >
-          <RotateCcw className="h-3 w-3 text-[#98713B] transition-transform duration-500 group-hover:-rotate-90" />
-          <span>Replay</span>
-        </motion.button>
-      </div>
-
       {/* Bottom-Right Quick Section Pill Navigation — Remaining Sections Only */}
       {showNav && (
         <nav

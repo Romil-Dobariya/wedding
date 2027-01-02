@@ -254,7 +254,6 @@ function InteractiveChapterNavigator({ chapters = STORY_CHAPTERS, activeChapterI
 function WeddingAppContent() {
   const [introDone, setIntroDone] = useState(false)
   const [invitationOpened, setInvitationOpened] = useState(false)
-  const [replayKey, setReplayKey] = useState(0)
   const [autoScroll, setAutoScroll] = useState(false)
   const [activeChapterId, setActiveChapterId] = useState('welcome')
 
@@ -369,15 +368,6 @@ function WeddingAppContent() {
     return () => document.removeEventListener('click', onDocClick)
   }, [scrollToTarget])
 
-  const handleReplayOpening = useCallback(() => {
-    setAutoScroll(false)
-    setIntroDone(false)
-    setInvitationOpened(false)
-    setReplayKey((k) => k + 1)
-    setActiveChapterId('welcome')
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [])
-
   // Time-normalized Auto-Scroll (~155px/s with sub-pixel carry) cleanly cancelled by manual interaction
   useEffect(() => {
     if (!autoScroll) {
@@ -425,7 +415,6 @@ function WeddingAppContent() {
       <WebsiteViewportFrame />
 
       <InteractiveControls
-        onReplayOpening={handleReplayOpening}
         showNav={introDone}
         showFullNav={invitationOpened}
         onNavigateSection={scrollToTarget}
@@ -451,7 +440,6 @@ function WeddingAppContent() {
       <main className="relative">
         <HeroScrollSection active={introDone}>
           <OpeningSequence
-            key={replayKey}
             isIntroDone={introDone}
             onFinishIntro={() => setIntroDone(true)}
           />
@@ -468,7 +456,6 @@ function WeddingAppContent() {
           >
             <Suspense fallback={<SectionLoader />}>
               <MainInvitationSection
-                replayKey={replayKey}
                 onScrollOpenedChange={(opened) => {
                   if (!opened) setAutoScroll(false)
                   setInvitationOpened(opened)
