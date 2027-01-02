@@ -1,21 +1,16 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getJourneyTheme } from './weddingCeremoniesData'
 
-/**
- * Interactive Arched Royal Photograph Frame:
- * Keeps ALL ceremony photographs mounted & pre-decoded inside fixed GPU opacity layers
- * so jumping between ceremonies crossfades instantaneously with zero white flash or image lag.
- */
 export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNext }) {
   const touchStartRef = useRef(null)
   const imgRefs = useRef({})
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
 
-  // Pre-decode all mounted ceremony images once so mobile crossfades never stutter
   useEffect(() => {
     Object.values(imgRefs.current).forEach((imgEl) => {
       if (imgEl && typeof imgEl.decode === 'function') {
-        imgEl.decode().catch(() => { /* ignore decode errors on older engines */ })
+        imgEl.decode().catch(() => { /* ignore */ })
       }
     })
   }, [ceremonies])
@@ -23,6 +18,18 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
   const activeCeremony = ceremonies[activeIndex] || ceremonies[0]
   if (!activeCeremony) return null
   const activeTheme = getJourneyTheme(activeCeremony.id, activeIndex)
+
+  const handlePointerMove = (e) => {
+    if (e.pointerType !== 'mouse') return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+    setTilt({ rx: -ny * 8, ry: nx * 8 })
+  }
+
+  const handlePointerLeave = () => {
+    setTilt({ rx: 0, ry: 0 })
+  }
 
   const handleTouchStart = (e) => {
     const touch = e.touches?.[0]
@@ -37,7 +44,6 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
     if (!start || !touch) return
     const deltaX = touch.clientX - start.x
     const deltaY = touch.clientY - start.y
-    // Ignore vertical/diagonal scrolling gestures so mobile page scrolling never misfires
     if (Math.abs(deltaX) < 46 || Math.abs(deltaX) < Math.abs(deltaY) * 1.4) return
     if (deltaX < 0) onNext?.()
     else onPrev?.()
@@ -47,9 +53,11 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
     <div
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      style={{ perspective: '1100px' }}
       className="relative mx-auto w-full max-w-[300px] sm:max-w-[375px] lg:max-w-[430px]"
     >
-      {/* Botanical Flourish */}
       <svg
         viewBox="0 0 120 120"
         fill="none"
@@ -63,17 +71,20 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
         <circle cx="74" cy="22" r="5.5" fill="#FAF7F0" stroke="#C6A46B" strokeWidth="0.8" />
       </svg>
 
-      {/* Main Arched Royal Frame */}
       <div
-        style={{ borderColor: activeTheme.borderTint }}
-        className="relative overflow-hidden rounded-t-[152px] rounded-b-[22px] border-2 bg-[#FAF7F0] p-1.5 shadow-[0_18px_42px_rgba(89,64,79,0.15)] transition-colors duration-300 sm:rounded-t-[188px] sm:rounded-b-[26px] sm:p-2.5 lg:rounded-t-[212px]"
+        style={{
+          borderColor: activeTheme.borderTint,
+          transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          transformStyle: 'preserve-3d',
+          transition: 'transform 0.25s ease-out, border-color 0.3s ease',
+        }}
+        className="relative overflow-hidden rounded-t-[152px] rounded-b-[22px] border-2 bg-[#FAF7F0] p-1.5 shadow-[0_18px_42px_rgba(89,64,79,0.15)] sm:rounded-t-[188px] sm:rounded-b-[26px] sm:p-2.5 lg:rounded-t-[212px]"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-2.5 z-20 rounded-t-[144px] rounded-b-[16px] border border-[#C6A46B]/65 sm:inset-3.5 sm:rounded-t-[178px] sm:rounded-b-[20px] lg:rounded-t-[200px]"
         />
 
-        {/* Pre-rendered Crossfade Layers — Clean Integer Aspect + Explicit Min-Height Guarantees Visibility */}
         <div className="relative aspect-[10/11] min-h-[300px] w-full overflow-hidden rounded-t-[142px] rounded-b-[16px] bg-[#F2E8D8] sm:min-h-[385px] sm:rounded-t-[176px] lg:aspect-[9/10] lg:min-h-[430px] lg:rounded-t-[198px]">
           {ceremonies.map((evt, idx) => {
             const theme = getJourneyTheme(evt.id, idx)
@@ -113,13 +124,12 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
             )
           })}
 
-          {/* Interactive Left/Right Step Buttons */}
           {onPrev && (
             <button
               type="button"
               onClick={onPrev}
               aria-label="Previous ceremony"
-              className="absolute left-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#C6A46B]/85 bg-[#FAF7F0]/95 text-[#713B48] shadow-md transition hover:scale-105 hover:bg-[#713B48] hover:text-[#FAF7F0] sm:h-9 sm:w-9"
+              className="absolute left-2.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#C6A46B]/85 bg-[#FAF7F0]/95 text-[#713B48] shadow-md transition hover:scale-105 hover:bg-[#713B48] hover:text-[#FAF7F0] active:scale-95"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -129,7 +139,7 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
               type="button"
               onClick={onNext}
               aria-label="Next ceremony"
-              className="absolute right-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#C6A46B]/85 bg-[#FAF7F0]/95 text-[#713B48] shadow-md transition hover:scale-105 hover:bg-[#713B48] hover:text-[#FAF7F0] sm:h-9 sm:w-9"
+              className="absolute right-2.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#C6A46B]/85 bg-[#FAF7F0]/95 text-[#713B48] shadow-md transition hover:scale-105 hover:bg-[#713B48] hover:text-[#FAF7F0] active:scale-95"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -137,8 +147,7 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
         </div>
       </div>
 
-      {/* Concise Smooth Caption */}
-      <p className="mt-2 min-h-[2.2rem] px-3 text-center font-serif text-xs italic text-[#80603C] transition-opacity duration-300 sm:mt-3 sm:text-sm">
+      <p className="mt-2 min-h-[2.2rem] px-3 text-center font-serif text-xs italic text-[#80603C] sm:mt-3 sm:text-sm">
         {activeTheme.caption}
       </p>
     </div>

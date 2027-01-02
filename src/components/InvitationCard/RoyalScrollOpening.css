@@ -174,23 +174,53 @@
     inset 0 -3px 6px rgba(34, 10, 16, 0.55);
 }
 
-/* Dimensional unrolling parchment curvature shadow near bottom curl */
+/* Woven raw-silk cloth surface attached between upper & lower sticks with vertical ocean wave */
 .royal-unroll-sheet {
-  background:
-    radial-gradient(circle at 50% 20%, rgba(251, 248, 239, 0.98) 0%, transparent 65%),
+  background-color: #F6ECD8;
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      rgba(152, 113, 59, 0.08) 0px,
+      rgba(255, 252, 244, 0.22) 22px,
+      rgba(128, 96, 60, 0.1) 46px,
+      rgba(255, 253, 246, 0.16) 76px,
+      rgba(152, 113, 59, 0.08) 120px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(152, 113, 59, 0.045) 0px,
+      rgba(152, 113, 59, 0.045) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
     linear-gradient(
       90deg,
-      rgba(218, 196, 158, 0.35) 0%,
-      rgba(251, 248, 239, 0.96) 7%,
-      rgba(251, 248, 239, 1) 50%,
-      rgba(251, 248, 239, 0.96) 93%,
-      rgba(218, 196, 158, 0.35) 100%
-    ),
-    linear-gradient(180deg, #FBF8EF 0%, #F5EBDD 100%);
+      rgba(182, 146, 98, 0.34) 0%,
+      rgba(251, 246, 232, 0.94) 9%,
+      rgba(253, 249, 238, 0.98) 50%,
+      rgba(251, 246, 232, 0.94) 91%,
+      rgba(182, 146, 98, 0.34) 100%
+    );
+  background-size: 100% 240px, 100% 100%, 100% 100%;
   box-shadow:
-    0 24px 56px rgba(89, 64, 79, 0.14),
-    inset 0 10px 18px rgba(152, 113, 59, 0.14),
-    inset 0 -16px 26px rgba(152, 113, 59, 0.2);
+    0 24px 56px rgba(89, 64, 79, 0.16),
+    inset 0 12px 22px rgba(96, 40, 28, 0.18),
+    inset 0 -16px 26px rgba(96, 40, 28, 0.22);
+}
+
+/* Flowing vertical ocean-wave sheen over the woven cloth */
+.royal-cloth-wave-overlay {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 252, 240, 0.55) 18%,
+    rgba(198, 161, 105, 0.14) 36%,
+    rgba(255, 250, 236, 0.42) 56%,
+    rgba(152, 113, 59, 0.12) 76%,
+    rgba(255, 252, 240, 0.45) 92%,
+    transparent 100%
+  );
+  background-size: 100% 140%;
 }
 
 /* Open Your Invitation premium shimmer */

@@ -1,13 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
-import confetti from 'canvas-confetti'
 import { ChevronDown, Sparkles } from 'lucide-react'
 import { useWeddingConfig } from '../context/WeddingCustomizationContext'
+import { GoldenBellButton, RoyalDiyaButton } from './InteractiveRoyalAccents'
+import { TapHandHint } from './TapHandHint'
 
 /* Subtle Crimson-Maroon Damask Pattern */
 const MAROON_DAMASK_PATTERN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='%23560719' fill-opacity='0.42'%3E%3Cpath d='M38 10 C44 20, 44 28, 38 34 C32 28, 32 20, 38 10Z'/%3E%3Cpath d='M38 66 C44 56, 44 48, 38 42 C32 48, 32 56, 38 66Z'/%3E%3Cpath d='M16 38 C24 32, 30 32, 36 38 C30 44, 24 44, 16 38Z'/%3E%3Cpath d='M60 38 C52 32, 46 32, 40 38 C46 44, 52 44, 60 38Z'/%3E%3Ccircle cx='38' cy='38' r='3.5'/%3E%3C/g%3E%3C/svg%3E")`
 
-/* Multi-Layered Scalloped Indian Lotus Mandala matching reference door */
+const MARIGOLD_PETALS = [
+  { id: 'm1', left: '12%', x: '18px', dur: '7.5s', delay: '0s', size: 10, color: '#F5A623' },
+  { id: 'm2', left: '24%', x: '-14px', dur: '8.4s', delay: '1.2s', size: 9, color: '#F7C948' },
+  { id: 'm3', left: '76%', x: '12px', dur: '7.8s', delay: '0.6s', size: 10, color: '#E88B23' },
+  { id: 'm4', left: '88%', x: '-20px', dur: '8.8s', delay: '1.8s', size: 9, color: '#F7C948' },
+  { id: 'm5', left: '38%', x: '10px', dur: '9.2s', delay: '2.4s', size: 8, color: '#F5B82E' },
+  { id: 'm6', left: '62%', x: '-12px', dur: '8.1s', delay: '0.9s', size: 8, color: '#F29E4C' },
+]
+
 function GoldenMandala({ className = '' }) {
   return (
     <svg viewBox="0 0 240 240" className={className} fill="none" aria-hidden="true">
@@ -18,7 +26,6 @@ function GoldenMandala({ className = '' }) {
           <stop offset="100%" stopColor="#9A681C" />
         </radialGradient>
       </defs>
-      {/* Outer Pointed Scalloped Lotus Petals */}
       {Array.from({ length: 12 }).map((_, i) => (
         <g key={`outer-${i}`} transform={`rotate(${i * 30} 120 120)`}>
           <path
@@ -35,7 +42,6 @@ function GoldenMandala({ className = '' }) {
           />
         </g>
       ))}
-      {/* Middle Layered Lotus Petals */}
       {Array.from({ length: 12 }).map((_, i) => (
         <g key={`mid-${i}`} transform={`rotate(${i * 30 + 15} 120 120)`}>
           <path
@@ -50,7 +56,6 @@ function GoldenMandala({ className = '' }) {
           />
         </g>
       ))}
-      {/* Inner Ornate Concentric Medallion */}
       <circle cx="120" cy="120" r="40" fill="#680B20" stroke="#FCE7A2" strokeWidth="2.4" />
       <circle cx="120" cy="120" r="30" fill="url(#goldMandalaGrad)" stroke="#490514" strokeWidth="1.8" />
       {Array.from({ length: 12 }).map((_, i) => (
@@ -105,280 +110,213 @@ function CornerGoldLotus({ className = '' }) {
   )
 }
 
-/* Animated Dark Ornate Royal Circle + Centered Triple-Gold Jewel-Filigree Hexagon (Zero Leaves) */
-function AnimatedHexagonFloralFrame({ animateStart, reducedMotion = false }) {
-  const hexOuter = '300,68 501,184 501,416 300,532 99,416 99,184'
-  const hexMid = '300,79 491,189.5 491,410.5 300,521 109,410.5 109,189.5'
-  const hexInner = '300,90 482,195 482,405 300,510 118,405 118,195'
-  const hexVertices = [
-    [300, 68],
-    [501, 184],
-    [501, 416],
-    [300, 532],
-    [99, 416],
-    [99, 184],
-  ]
-
+function SacredHaloMandala({ animateStart }) {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-visible" aria-hidden="true">
-      {/* True 1:1 Aspect-Square SVG: Dark Ornate Designed Circle enclosing the Hexagon */}
-      <svg viewBox="0 0 600 600" className="h-full w-full overflow-visible" fill="none">
+      <svg
+        viewBox="0 0 420 420"
+        className={`h-[130%] w-[130%] ${animateStart ? 'royal-spin-cw-slow' : ''}`}
+        fill="none"
+      >
         <defs>
-          <radialGradient id="darkRoyalCircleGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="76%" stopColor="#5C3F18" />
-            <stop offset="90%" stopColor="#875E24" />
-            <stop offset="100%" stopColor="#422C0F" />
+          <radialGradient id="ganeshaMandalaGold" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FCE7A2" />
+            <stop offset="55%" stopColor="#DFB053" />
+            <stop offset="100%" stopColor="#9A681C" />
           </radialGradient>
-          <linearGradient id="circleGoldRim" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#F9E3A6" />
-            <stop offset="50%" stopColor="#D6AA57" />
-            <stop offset="100%" stopColor="#8E6526" />
-          </linearGradient>
         </defs>
 
-        {/* Subtle Dark Ambient Halo Behind Circle */}
-        <motion.circle
-          cx="300"
-          cy="300"
-          r="294"
-          fill="#986D2A"
-          fillOpacity="0.18"
-          initial={{ scale: 0.85, opacity: 0 }}
-          animate={animateStart ? { scale: 1, opacity: 1 } : { scale: 0.85, opacity: 0 }}
-          transition={{ duration: 0.9, delay: 0.15 }}
-        />
+        {/* Outer Ornate Crimson & Gold Ring */}
+        <circle cx="210" cy="210" r="202" stroke="#6A0920" strokeOpacity="0.65" strokeWidth="1.5" strokeDasharray="3 5" />
+        <circle cx="210" cy="210" r="194" stroke="url(#ganeshaMandalaGold)" strokeWidth="2.4" />
+        <circle cx="210" cy="210" r="186" stroke="#6A0920" strokeOpacity="0.5" strokeWidth="1" />
 
-        {/* Rotating Dark Royal Ornamental Circle Band */}
-        <motion.g
-          style={{ transformOrigin: '300px 300px' }}
-          initial={{ scale: 0.88, rotate: -30, opacity: 0 }}
-          animate={
-            animateStart
-              ? reducedMotion
-                ? { scale: 1, rotate: 0, opacity: 1 }
-                : { scale: 1, rotate: 330, opacity: 1 }
-              : { scale: 0.88, rotate: -30, opacity: 0 }
-          }
-          transition={{
-            scale: { duration: reducedMotion ? 0.2 : 1.05, delay: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] },
-            opacity: { duration: reducedMotion ? 0.2 : 0.85, delay: reducedMotion ? 0 : 0.2 },
-            rotate: reducedMotion ? { duration: 0 } : { duration: 72, repeat: Infinity, ease: 'linear' },
-          }}
-        >
-          {/* Dark Espresso/Bronze Ring Body (r=248 to r=290) */}
-          <path
-            d="M300 10 A290 290 0 1 1 299.9 10 Z M300 52 A248 248 0 1 0 300.1 52 Z"
-            fill="url(#darkRoyalCircleGrad)"
-            fillRule="evenodd"
-          />
+        {/* 24 Pointed Sacred Lotus Petals Around the Circle */}
+        {Array.from({ length: 24 }).map((_, i) => (
+          <g key={`p-${i}`} transform={`rotate(${i * 15} 210 210)`}>
+            <path
+              d="M210 10 C220 26, 220 38, 210 52 C200 38, 200 26, 210 10 Z"
+              fill={i % 2 === 0 ? 'url(#ganeshaMandalaGold)' : '#7E122B'}
+              fillOpacity={i % 2 === 0 ? '0.82' : '0.72'}
+              stroke="#490514"
+              strokeWidth="1"
+            />
+            <circle
+              cx="210"
+              cy="28"
+              r="2.1"
+              fill={i % 2 === 0 ? '#6A0920' : '#FCE7A2'}
+            />
+          </g>
+        ))}
 
-          {/* Outer & Inner Metallic Gold Rims */}
-          <circle cx="300" cy="300" r="290" stroke="url(#circleGoldRim)" strokeWidth="2.8" />
-          <circle cx="300" cy="300" r="283" stroke="#E9C77B" strokeWidth="0.9" strokeOpacity="0.7" />
-          <circle cx="300" cy="300" r="254" stroke="#E9C77B" strokeWidth="0.9" strokeOpacity="0.65" />
-          <circle cx="300" cy="300" r="248" stroke="url(#circleGoldRim)" strokeWidth="2.4" />
-
-          {/* Delicate Inner Dashed Gold Filigree Ring */}
-          <circle cx="300" cy="300" r="241" stroke="#98713B" strokeWidth="1.1" strokeDasharray="4 6" />
-
-          {/* 24 Scalloped Royal Gold Arch Beads Along the Dark Circle */}
-          {Array.from({ length: 24 }).map((_, i) => {
-            const deg = i * 15
-            return (
-              <g key={`bead-${deg}`} transform={`rotate(${deg} 300 300)`}>
-                <circle cx="300" cy="31" r={i % 2 === 0 ? '3.4' : '1.9'} fill="#E9C77B" fillOpacity={i % 2 === 0 ? '0.92' : '0.65'} />
-                <path
-                  d="M289 48 Q300 38 311 48"
-                  stroke="#C6A169"
-                  strokeWidth="1"
-                  strokeOpacity="0.7"
-                />
-              </g>
-            )
-          })}
-
-          {/* 12 Ornate Diamond-Starburst Medallions Around the Dark Circle */}
-          {Array.from({ length: 12 }).map((_, i) => {
-            const deg = i * 30
-            return (
-              <g key={`medallion-${deg}`} transform={`rotate(${deg} 300 300)`}>
-                <polygon
-                  points="300,17 307,31 300,45 293,31"
-                  fill="#6E4C1B"
-                  stroke="#F9E3A6"
-                  strokeWidth="1.3"
-                />
-                <circle cx="300" cy="31" r="2.2" fill="#FFFDF8" />
-              </g>
-            )
-          })}
-        </motion.g>
-
-        {/* Centered Triple-Gold Jewel-Filigree Hexagon Strictly Inside the Dark Circle */}
-        <motion.g
-          style={{ transformOrigin: '300px 300px' }}
-          initial={{ scale: 1.35, rotate: -120, opacity: 0 }}
-          animate={animateStart ? { scale: 1, rotate: 0, opacity: 1 } : { scale: 1.35, rotate: -120, opacity: 0 }}
-          transition={{ duration: 1.2, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {/* Outer Antique Gold Hexagon */}
+        {/* Scalloped Inner Arch Beaded Halo */}
+        <circle cx="210" cy="210" r="162" stroke="#DFB053" strokeWidth="1.6" />
+        {Array.from({ length: 16 }).map((_, i) => (
           <polygon
-            points={hexOuter}
-            stroke="#98713B"
-            strokeWidth="3"
-            fill="#FFFDF9"
-            fillOpacity="0.96"
+            key={`d-${i}`}
+            points="210,44 214,52 210,60 206,52"
+            fill="#6A0920"
+            stroke="#FCE7A2"
+            strokeWidth="0.9"
+            transform={`rotate(${i * 22.5} 210 210)`}
           />
-          {/* Middle Champagne Dashed Filigree */}
-          <polygon
-            points={hexMid}
-            stroke="#C6A169"
-            strokeWidth="1.2"
-            strokeDasharray="7 5"
-          />
-          {/* Inner Animated Path-Traced Gold Frame */}
-          <motion.polygon
-            points={hexInner}
-            stroke="#B18A4B"
-            strokeWidth="1.7"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={animateStart ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-            transition={{ duration: 1.35, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          />
-          {/* 6 Diamond Corner Jewels */}
-          {hexVertices.map(([cx, cy], idx) => (
-            <motion.g
-              key={idx}
-              style={{ transformOrigin: `${cx}px ${cy}px` }}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={animateStart ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
-              transition={{ duration: 0.45, delay: 0.78 + idx * 0.08 }}
-            >
-              <polygon
-                points={`${cx},${cy - 9} ${cx + 8},${cy} ${cx},${cy + 9} ${cx - 8},${cy}`}
-                fill="#6E4C1B"
-                stroke="#F9E3A6"
-                strokeWidth="1.6"
-              />
-              <circle cx={cx} cy={cy} r="2.3" fill="#FFFDF8" />
-            </motion.g>
-          ))}
-        </motion.g>
+        ))}
       </svg>
     </div>
   )
 }
 
-/* Full-Viewport Top-Left & Bottom-Right Watercolor Ivory Roses (matching reference image) */
 function ViewportWatercolorRoses({ animateStart }) {
+  const roseSrcSet = `${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`
   return (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {/* Soft watercolor wash (no heavy blur filter) */}
-      <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-radial from-[#F2EAE0]/70 via-[#F2EAE0]/25 to-transparent" />
-      <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-radial from-[#F2EAE0]/70 via-[#F2EAE0]/25 to-transparent" />
-
-      {/* Top-Left Real Watercolor Ivory Rose Bouquet — Optimized Transparent WebP */}
-      <motion.img
+      <img
         src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
-        srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
-        sizes="(max-width: 640px) 224px, 500px"
+        srcSet={roseSrcSet}
+        sizes="(max-width: 640px) 180px, 340px"
         width={900}
         height={900}
         alt=""
         fetchPriority="high"
         decoding="async"
-        initial={{ scale: 0.45, x: -40, y: -40, opacity: 0 }}
-        animate={animateStart ? { scale: 1, x: 0, y: 0, opacity: 1 } : { scale: 0.45, x: -40, y: -40, opacity: 0 }}
-        transition={{ duration: 0.8, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute left-0 top-0 h-52 w-52 object-contain object-left-top will-change-transform sm:h-[420px] sm:w-[420px] md:h-[500px] md:w-[500px]"
+        style={{
+          opacity: animateStart ? 0.55 : 0,
+          transition: 'opacity 0.9s ease 0.25s',
+        }}
+        className="absolute left-0 top-0 h-44 w-44 object-contain object-left-top sm:h-72 sm:w-72"
       />
-
-      {/* Bottom-Right Real Watercolor Ivory Rose Bouquet — Optimized Transparent WebP */}
-      <motion.img
+      <img
         src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
-        srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
-        sizes="(max-width: 640px) 224px, 500px"
+        srcSet={roseSrcSet}
+        sizes="(max-width: 640px) 180px, 340px"
         width={900}
         height={900}
         alt=""
         fetchPriority="high"
         decoding="async"
-        initial={{ scale: 0.45, x: 40, y: 40, opacity: 0, rotate: 180 }}
-        animate={
-          animateStart
-            ? { scale: 1, x: 0, y: 0, opacity: 1, rotate: 180 }
-            : { scale: 0.45, x: 40, y: 40, opacity: 0, rotate: 180 }
-        }
-        transition={{ duration: 0.8, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute bottom-0 right-0 h-52 w-52 object-contain object-left-top will-change-transform sm:h-[420px] sm:w-[420px] md:h-[500px] md:w-[500px]"
+        style={{
+          opacity: animateStart ? 0.55 : 0,
+          transform: 'rotate(180deg)',
+          transition: 'opacity 0.9s ease 0.3s',
+        }}
+        className="absolute bottom-0 right-0 h-44 w-44 object-contain object-left-top sm:h-72 sm:w-72"
       />
     </div>
   )
 }
 
-/* Kept Unchanged: Royal Crimson-Maroon Damask Curved Door & Golden Mandala */
-function RoyalMaroonMandalaDoors({ stage, onOpen, reducedMotion = false }) {
+function RoyalMaroonMandalaDoors({ stage, onOpen }) {
   const isOpening = stage === 'door_opening' || stage === 'hero_revealed'
+  const [dragProgress, setDragProgress] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
+  const dragStartRef = useRef(null)
+
+  const handlePointerDown = (e) => {
+    if (isOpening || e.button > 0) return
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    dragStartRef.current = e.clientX
+    setIsDragging(true)
+  }
+
+  const handlePointerMove = (e) => {
+    if (isOpening || dragStartRef.current === null) return
+    const delta = Math.abs(e.clientX - dragStartRef.current)
+    const width = Math.max(200, window.innerWidth * 0.36)
+    const progress = Math.min(0.85, delta / width)
+    setDragProgress(progress)
+    if (progress >= 0.32) {
+      dragStartRef.current = null
+      setIsDragging(false)
+      onOpen()
+    }
+  }
+
+  const handlePointerEnd = () => {
+    if (isOpening) return
+    const shouldOpen = dragProgress >= 0.24
+    dragStartRef.current = null
+    setIsDragging(false)
+    setDragProgress(0)
+    if (shouldOpen) onOpen()
+  }
+
+  const showPrompt = !isOpening && !isDragging
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: stage === 'hero_revealed' ? 0 : 1 }}
-      transition={{ duration: 0.7 }}
-      style={{ perspective: '1800px' }}
-      className="fixed inset-0 z-[120] overflow-hidden bg-[#1D0208]"
+    <div
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      style={{
+        perspective: '1800px',
+        opacity: stage === 'hero_revealed' ? 0 : 1,
+        transition: 'opacity 0.65s ease',
+      }}
+      className="fixed inset-0 z-[120] touch-none cursor-grab overflow-hidden bg-[#1D0208] active:cursor-grabbing"
     >
-      <motion.div
-        initial={{ x: '15%', opacity: 0 }}
-        animate={isOpening ? { x: '105%', rotateY: 24, opacity: 0 } : { x: '0%', rotateY: 0, opacity: 1 }}
-        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+      {/* Sacred Warm Saffron-Gold Darshan Glow Behind Doors */}
+      <div
+        aria-hidden="true"
+        style={{
+          opacity: isOpening ? 1 : dragProgress * 1.4,
+          transition: isDragging ? 'none' : 'opacity 0.65s ease-out',
+          background:
+            'radial-gradient(circle at 60% 50%, rgba(255, 242, 194, 0.96) 0%, rgba(245, 166, 35, 0.48) 30%, rgba(106, 9, 32, 0.05) 72%)',
+        }}
+        className="pointer-events-none absolute inset-0 z-[5]"
+      />
+
+      {/* Right Palace Door (drag-only, no tap-to-open) */}
+      <div
         style={{
           transformOrigin: 'right center',
           transformStyle: 'preserve-3d',
           background: 'radial-gradient(circle at 75% 50%, #9E1334 0%, #6A0920 55%, #3C0310 100%)',
+          transform: isOpening
+            ? 'translate3d(105%, 0, 0) rotateY(24deg)'
+            : isDragging
+              ? `translate3d(${dragProgress * 65}%, 0, 0) rotateY(${dragProgress * 16}deg)`
+              : 'translate3d(0%, 0, 0) rotateY(0deg)',
+          opacity: isOpening ? 0 : 1,
+          transition: isDragging
+            ? 'none'
+            : 'transform 0.92s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.72s ease 0.16s',
         }}
-        onClick={onOpen}
-        className="absolute inset-0 z-10 cursor-pointer overflow-hidden will-change-transform"
+        className="pointer-events-none absolute inset-0 z-10 overflow-hidden will-change-transform"
       >
         <div
           className="pointer-events-none absolute inset-0"
           style={{ backgroundImage: MAROON_DAMASK_PATTERN, backgroundSize: '76px 76px' }}
         />
 
-        <motion.div
-          initial={{ scale: reducedMotion ? 1 : 0.75, rotate: reducedMotion ? 0 : -30 }}
-          animate={reducedMotion ? { scale: 1, rotate: 0 } : { scale: 1, rotate: 360 }}
-          transition={
-            reducedMotion
-              ? { duration: 0 }
-              : {
-                scale: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
-                rotate: { duration: 60, repeat: Infinity, ease: 'linear' },
-              }
-          }
-          className="pointer-events-none absolute right-[-22%] top-1/2 h-[260px] w-[260px] -translate-y-1/2 will-change-transform sm:right-[-4%] sm:h-[480px] sm:w-[480px]"
-        >
+        <div className="royal-spin-cw pointer-events-none absolute right-[-22%] top-1/2 h-[260px] w-[260px] -translate-y-1/2 sm:right-[-4%] sm:h-[480px] sm:w-[480px]">
           <GoldenMandala className="h-full w-full" />
-        </motion.div>
+        </div>
 
         <CornerGoldLotus className="pointer-events-none absolute right-0 top-0 h-16 w-16 -scale-x-100 sm:h-28 sm:w-28" />
         <CornerGoldLotus className="pointer-events-none absolute bottom-0 right-0 h-16 w-16 scale-x-[-1] scale-y-[-1] sm:h-28 sm:w-28" />
-      </motion.div>
+      </div>
 
-      <motion.div
-        initial={{ x: '-35%', opacity: 0 }}
-        animate={isOpening ? { x: '-105%', rotateY: -26, opacity: 0 } : { x: '0%', rotateY: 0, opacity: 1 }}
-        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-        style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
-        onClick={onOpen}
-        className="absolute inset-0 z-20 cursor-pointer will-change-transform"
+      {/* Left Palace Door (drag-only, no tap-to-open) */}
+      <div
+        style={{
+          transformOrigin: 'left center',
+          transformStyle: 'preserve-3d',
+          transform: isOpening
+            ? 'translate3d(-105%, 0, 0) rotateY(-26deg)'
+            : isDragging
+              ? `translate3d(${-dragProgress * 65}%, 0, 0) rotateY(${-dragProgress * 18}deg)`
+              : 'translate3d(0%, 0, 0) rotateY(0deg)',
+          opacity: isOpening ? 0 : 1,
+          transition: isDragging
+            ? 'none'
+            : 'transform 0.92s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.72s ease 0.16s',
+        }}
+        className="pointer-events-none absolute inset-0 z-20 will-change-transform"
       >
-        <svg
-          viewBox="0 0 400 800"
-          preserveAspectRatio="none"
-          className="h-full w-full sm:hidden"
-          aria-hidden="true"
-        >
+        <svg viewBox="0 0 400 800" preserveAspectRatio="none" className="h-full w-full sm:hidden" aria-hidden="true">
           <defs>
             <radialGradient id="crimsonDoorGradMob" cx="35%" cy="50%" r="70%">
               <stop offset="0%" stopColor="#C41942" />
@@ -403,12 +341,7 @@ function RoyalMaroonMandalaDoors({ stage, onOpen, reducedMotion = false }) {
           <path d="M220 0 C290 200, 260 560, 320 800" fill="none" stroke="url(#goldEdgeGradMob)" strokeWidth="6" />
         </svg>
 
-        <svg
-          viewBox="0 0 1000 600"
-          preserveAspectRatio="none"
-          className="hidden h-full w-full sm:block"
-          aria-hidden="true"
-        >
+        <svg viewBox="0 0 1000 600" preserveAspectRatio="none" className="hidden h-full w-full sm:block" aria-hidden="true">
           <defs>
             <radialGradient id="crimsonDoorGrad" cx="40%" cy="50%" r="65%">
               <stop offset="0%" stopColor="#C41942" />
@@ -435,48 +368,58 @@ function RoyalMaroonMandalaDoors({ stage, onOpen, reducedMotion = false }) {
 
         <CornerGoldLotus className="pointer-events-none absolute left-0 top-0 h-16 w-16 sm:h-28 sm:w-28" />
         <CornerGoldLotus className="pointer-events-none absolute bottom-0 left-0 h-16 w-16 -scale-y-100 sm:h-28 sm:w-28" />
-      </motion.div>
+      </div>
 
-      {/* Smaller Ornate Golden Mandala Positioned Directly ON the Curved Golden Seam */}
-      <motion.div
-        animate={isOpening ? { opacity: 0, scale: 1.35, rotate: 160 } : { opacity: 1, scale: 1, rotate: 0 }}
-        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+      {/* Ornate Golden Mandala Seal + Horizontal Slide Hand Cue */}
+      <div
+        style={{
+          opacity: isOpening ? 0 : 1,
+          transform: isOpening ? 'scale(1.3) rotate(120deg)' : 'scale(1) rotate(0deg)',
+          transition: 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease',
+        }}
         className="pointer-events-none fixed inset-0 z-30"
       >
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-label="Tap mandala to open royal wedding doors"
-          className="pointer-events-auto absolute left-[67%] top-1/2 flex -translate-x-1/2 -translate-y-1/2 touch-manipulation cursor-pointer flex-col items-center transition-transform active:scale-95 focus:outline-none sm:left-[72%]"
+        <div
+          aria-hidden="true"
+          className="absolute left-[67%] top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center sm:left-[72%]"
         >
-          <motion.div
-            animate={reducedMotion ? undefined : { rotate: -360 }}
-            transition={reducedMotion ? undefined : { duration: 28, repeat: Infinity, ease: 'linear' }}
-            className="h-32 w-32 will-change-transform sm:h-48 sm:w-48"
-          >
-            <GoldenMandala className="h-full w-full" />
-          </motion.div>
+          <div className="relative h-32 w-32 sm:h-48 sm:w-48">
+            <div className="royal-spin-ccw h-full w-full">
+              <GoldenMandala className="h-full w-full" />
+            </div>
+            {showPrompt && (
+              <TapHandHint
+                mode="slide-x"
+                tone="light"
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              />
+            )}
+          </div>
+        </div>
+      </div>
 
-          <motion.span
-            animate={{ opacity: [0.85, 1, 0.85] }}
-            transition={{ duration: 2.4, repeat: Infinity }}
-            className="mt-4 -ml-16 inline-flex max-w-[210px] items-center justify-center gap-1.5 rounded-full border border-[#F5D37E] bg-[#490514] px-4 py-2 text-[9px] font-semibold tracking-[0.16em] text-[#FCE7A2] uppercase shadow-xl transition hover:scale-105 sm:ml-0 sm:max-w-[240px] sm:px-5"
-          >
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#FCE7A2]" />
-            Touch Mandala to Unveil Our Story
-          </motion.span>
-        </button>
-      </motion.div>
-    </motion.div>
+      {/* Bottom-Center Unveil Instruction — vanishes immediately when dragging or unveiling */}
+      <div
+        style={{
+          opacity: showPrompt ? 1 : 0,
+          transform: showPrompt ? 'translate(-50%, 0)' : 'translate(-50%, 10px)',
+          transition: 'opacity 0.18s ease, transform 0.22s ease',
+        }}
+        className="pointer-events-none fixed bottom-[max(2.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 w-[90vw] max-w-[300px] text-center"
+      >
+        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#F5D37E] bg-[#490514]/95 px-5 py-2.5 text-[11px] font-semibold tracking-[0.16em] text-[#FCE7A2] uppercase shadow-[0_10px_28px_rgba(0,0,0,0.4)]">
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#FCE7A2]" />
+          Drag Left or Right to Unveil
+        </span>
+      </div>
+    </div>
   )
 }
 
 export function OpeningSequence({ isIntroDone, onFinishIntro }) {
-  // 'doors' -> 'door_opening' -> 'hero_revealed'
   const [stage, setStage] = useState('doors')
   const { config } = useWeddingConfig()
   const { couple } = config
-  const reducedMotion = useReducedMotion()
   const timersRef = useRef([])
 
   useEffect(() => {
@@ -487,31 +430,15 @@ export function OpeningSequence({ isIntroDone, onFinishIntro }) {
     }
   }, [])
 
-  const mouseX = useMotionValue(0)
-  const mouseY = useMotionValue(0)
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [7, -7]), { stiffness: 180, damping: 20 })
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-7, 7]), { stiffness: 180, damping: 20 })
-
-  const handleCardPointerMove = (e) => {
-    if (reducedMotion || e.pointerType !== 'mouse') return
-    const rect = e.currentTarget.getBoundingClientRect()
-    mouseX.set((e.clientX - rect.left) / rect.width - 0.5)
-    mouseY.set((e.clientY - rect.top) / rect.height - 0.5)
-  }
-
-  const handleCardMouseLeave = () => {
-    mouseX.set(0)
-    mouseY.set(0)
-  }
-
-  const handleShowerBlessings = () => {
-    if (reducedMotion) return
+  const triggerBlessingPetals = async () => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     try {
+      const { default: confetti } = await import('canvas-confetti')
       confetti({
-        particleCount: 38,
-        spread: 84,
-        origin: { y: 0.55 },
-        colors: ['#FFFDF8', '#E9D9C4', '#D8B878', '#9BA987'],
+        particleCount: 42,
+        spread: 92,
+        origin: { y: 0.45 },
+        colors: ['#F5A623', '#FCE7A2', '#E88B23', '#D9A09F', '#FFFDF8'],
         zIndex: 200,
       })
     } catch {
@@ -522,105 +449,143 @@ export function OpeningSequence({ isIntroDone, onFinishIntro }) {
   const handleOpenDoors = () => {
     if (stage !== 'doors') return
     setStage('door_opening')
-
-    if (!reducedMotion) {
-      timersRef.current.push(window.setTimeout(handleShowerBlessings, 220))
-    }
-
-    // Let the 0.85s 3D doors finish swinging open cleanly before revealing scroll section below
+    try { navigator.vibrate?.(16) } catch { /* ignore */ }
+    timersRef.current.push(window.setTimeout(triggerBlessingPetals, 240))
     timersRef.current.push(
       window.setTimeout(() => {
         setStage('hero_revealed')
         onFinishIntro()
-      }, reducedMotion ? 120 : 840)
+      }, 880)
     )
   }
 
   const animActive = stage !== 'doors'
+  const ganeshaSrcSet = `${import.meta.env.BASE_URL}images/lord-ganesha-sm.webp 480w, ${import.meta.env.BASE_URL}images/lord-ganesha.webp 800w`
 
   return (
     <section
       id="welcome"
-      className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-transparent pt-16 pb-28 text-center sm:pb-32"
+      className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#FFF9ED] via-[#FBF0DA] to-[#F4E3C2] px-4 pt-12 pb-20 text-center sm:pt-14 sm:pb-24"
     >
-      {/* Full-Viewport Top-Left & Bottom-Right Watercolor Ivory Roses (matching reference image) */}
       <ViewportWatercolorRoses animateStart={animActive} />
 
-      {/* ═══ AFTER DOOR OPENS: DARK ORNATE CIRCLE ENCLOSING HEXAGONAL GOLD FRAME ═══ */}
-      <div style={{ perspective: '1300px' }} className="relative z-10 mx-auto flex w-full max-w-[380px] flex-col items-center justify-center px-2 sm:max-w-[660px] sm:px-4">
-        <motion.div
-          onPointerMove={handleCardPointerMove}
-          onPointerLeave={handleCardMouseLeave}
-          style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-          className="relative flex aspect-square w-[min(92vw,365px)] flex-col items-center justify-center px-10 py-10 sm:w-[590px] sm:px-20 sm:py-16"
+      {/* Gentle Floating Sacred Marigold Petals */}
+      {animActive && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] overflow-hidden">
+          {MARIGOLD_PETALS.map((p) => (
+            <span
+              key={p.id}
+              style={{
+                left: p.left,
+                top: '4%',
+                width: p.size,
+                height: p.size * 0.72,
+                backgroundColor: p.color,
+                '--md-x': p.x,
+                '--md-dur': p.dur,
+                '--md-delay': p.delay,
+              }}
+              className="marigold-drift absolute rounded-full opacity-80"
+            />
+          ))}
+        </div>
+      )}
+
+      {/* ═══ SACRED LORD GANESHA DARSHAN ENTRY PAGE ═══ */}
+      <div
+        className={`relative z-10 mx-auto flex w-full max-w-xl flex-col items-center ${
+          animActive ? 'ganesha-darshan-enter' : 'opacity-0'
+        }`}
+      >
+        {/* Sacred Sanskrit Invocation */}
+        <p className="text-base font-bold tracking-[0.22em] text-[#7A1028] sm:text-xl">
+          ॥ श्री गणेशाय नमः ॥
+        </p>
+
+        {/* Central Lord Ganesha Portrait Inside Sacred Lotus Mandala Arch */}
+        <div className="relative mt-4 flex h-[270px] w-[270px] items-center justify-center sm:mt-5 sm:h-[340px] sm:w-[340px]">
+          {/* Soft Radiant Golden Halo */}
+          <div
+            aria-hidden="true"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(255, 224, 128, 0.72) 0%, rgba(223, 176, 83, 0.28) 46%, transparent 72%)',
+            }}
+            className="sacred-halo-pulse pointer-events-none absolute -inset-5 rounded-full"
+          />
+
+          <SacredHaloMandala animateStart={animActive} />
+
+          {/* Ornate Rotating Crimson-Maroon & Gold Double Frame Around Upright Lord Ganesha */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute -inset-2 z-10 rounded-full border-[4px] border-dashed border-[#DFB053] shadow-[0_0_0_2px_#6A0920] ${
+              animActive ? 'ganesha-frame-spin' : ''
+            }`}
+          />
+
+          <div className="relative z-10 h-full w-full overflow-hidden rounded-full border-[4px] border-[#6A0920] bg-[#FFF8E8] p-1.5 shadow-[0_18px_42px_rgba(106,9,32,0.28),inset_0_0_0_2px_#DFB053]">
+            <div className="h-full w-full overflow-hidden rounded-full border-2 border-[#DFB053]">
+              <img
+                src={`${import.meta.env.BASE_URL}images/lord-ganesha.webp`}
+                srcSet={ganeshaSrcSet}
+                sizes="(max-width: 640px) 270px, 340px"
+                width={800}
+                height={800}
+                alt="Lord Ganesha seated on a sacred lotus — ॥ श्री गणेशाय नमः ॥"
+                fetchPriority="high"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Sacred Shloka */}
+        <p className="mt-5 max-w-md font-serif text-base font-medium leading-relaxed text-[#4A1823] sm:text-lg">
+          {couple.shloka}
+        </p>
+
+        {/* Decorative Royal Divider */}
+        <div className="my-3.5 flex items-center justify-center gap-3" aria-hidden="true">
+          <span className="h-[1px] w-14 bg-gradient-to-r from-transparent to-[#98713B]" />
+          <span className="h-2.5 w-2.5 rotate-45 border border-[#6A0920] bg-[#DFB053]" />
+          <span className="h-[1px] w-14 bg-gradient-to-l from-transparent to-[#98713B]" />
+        </div>
+
+        <p className="text-xs font-semibold tracking-[0.22em] text-[#7A5218] uppercase sm:text-sm">
+          With the Divine Blessings of Lord Ganesha
+        </p>
+
+        {/* Auspicious Couple Blessing Line */}
+        <h1
+          style={{ textShadow: '0 2px 10px rgba(214, 170, 87, 0.4)' }}
+          className="mt-2 font-script text-5xl leading-[1.08] text-[#4A1823] sm:text-6xl"
         >
-          <AnimatedHexagonFloralFrame animateStart={animActive} reducedMotion={reducedMotion} />
+          {couple.groomName} <span className="font-serif text-3xl italic text-[#7A1028]">&amp;</span>{' '}
+          {couple.brideName}
+        </h1>
 
-          <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.95 }}
-            animate={animActive ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 18, scale: 0.95 }}
-            transition={{ duration: 0.9, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex w-full flex-col items-center"
-          >
-            {/* Golden Interlocked Rings Crest */}
-            <svg viewBox="0 0 64 36" className="mb-2 h-6 w-11 sm:mb-3 sm:h-8 sm:w-14" fill="none" aria-hidden="true">
-              <circle cx="24" cy="20" r="11" stroke="#C6A169" strokeWidth="2" />
-              <circle cx="40" cy="20" r="11" stroke="#B69054" strokeWidth="2" />
-              <path d="M32 3 L34 8 L39 10 L34 12 L32 17 L30 12 L25 10 L30 8 Z" fill="#D8B878" />
-            </svg>
+        {/* Flanking Auspicious Diya, CTA & Temple Bell */}
+        <div className="mt-6 flex items-center justify-center gap-3.5 sm:gap-5">
+          <RoyalDiyaButton />
 
-            <p className="text-[8px] font-semibold tracking-[0.24em] text-[#8E6526] uppercase sm:text-[11px] sm:tracking-[0.32em]">
-              Together With Their Families
-            </p>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 12 }}
-              animate={animActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{ duration: 0.65, delay: 0.7 }}
-              style={{ textShadow: '0 2px 10px rgba(214, 170, 87, 0.5)' }}
-              className="mt-2 font-script text-[clamp(2.35rem,8.5vw,5.2rem)] leading-[0.95] text-[#4E3412] sm:mt-4"
-            >
-              {couple.groomName}
-            </motion.h1>
-
-            <span className="my-1 font-serif text-lg italic text-[#C49444] sm:my-1.5 sm:text-2xl">&amp;</span>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 12 }}
-              animate={animActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{ duration: 0.65, delay: 0.85 }}
-              style={{ textShadow: '0 2px 10px rgba(214, 170, 87, 0.5)' }}
-              className="font-script text-[clamp(2.35rem,8.5vw,5.2rem)] leading-[0.95] text-[#4E3412]"
-            >
-              {couple.brideName}
-            </motion.h1>
-          </motion.div>
-        </motion.div>
-
-        {/* Action Options Cleanly Below the Circular Hexagon Frame (Zero Overlap With Borders) */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={animActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          transition={{ duration: 0.75, delay: 1.25 }}
-          className="relative z-20 mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8"
-        >
           {isIntroDone && (
-            <motion.a
+            <a
               href="#invitation"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#F5DFA8]/75 bg-gradient-to-r from-[#8B6123] via-[#A97B34] to-[#744F19] px-6 py-2.5 text-[10px] font-semibold tracking-[0.22em] text-[#FFFDF7] uppercase shadow-md"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-[#DFB053] bg-gradient-to-r from-[#6A0920] via-[#8E0E2C] to-[#560719] px-6 py-3 text-xs font-semibold tracking-[0.18em] text-[#FCE7A2] uppercase shadow-lg transition hover:scale-105 active:scale-95"
             >
-              Enter Celebration
-              <ChevronDown className="h-3.5 w-3.5 text-[#FCE5A6]" />
-            </motion.a>
+              View Invitation
+              <ChevronDown className="h-4 w-4 text-[#FCE7A2]" />
+            </a>
           )}
-        </motion.div>
+
+          <GoldenBellButton />
+        </div>
       </div>
 
-      {/* ═══ STAGE 1 & 2: ROYAL CRIMSON-MAROON DAMASK & GOLDEN MANDALA DOORS (UNCHANGED) ═══ */}
       {stage !== 'hero_revealed' && (
-        <RoyalMaroonMandalaDoors stage={stage} onOpen={handleOpenDoors} reducedMotion={reducedMotion} />
+        <RoyalMaroonMandalaDoors stage={stage} onOpen={handleOpenDoors} />
       )}
     </section>
   )

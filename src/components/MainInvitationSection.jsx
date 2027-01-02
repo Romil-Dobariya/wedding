@@ -4,7 +4,7 @@ export function MainInvitationSection({ replayKey = 0, onScrollOpenedChange }) {
   return (
     <section
       id="invitation"
-      className="relative overflow-hidden bg-transparent px-4 py-14 sm:px-6 sm:py-20"
+      className="relative flex min-h-[82svh] flex-col items-center justify-center overflow-hidden bg-transparent px-1 py-10 sm:px-4 sm:py-16"
     >
       <RoyalScrollOpening key={replayKey} onScrollOpenedChange={onScrollOpenedChange} />
     </section>

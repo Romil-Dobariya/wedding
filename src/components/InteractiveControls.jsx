@@ -11,7 +11,7 @@ export function InteractiveControls({ showNav, showFullNav = false, onNavigateSe
       {showNav && (
         <nav
           aria-label="Section quick links"
-          className="fixed bottom-5 right-4 z-40 hidden max-w-[calc(100vw-11rem)] items-center gap-2 overflow-x-auto whitespace-nowrap rounded-full border border-[#98713B]/65 bg-[#FFFDF8]/95 px-4 py-2 text-[9px] font-semibold tracking-[0.16em] text-[#80603C] uppercase shadow-sm md:flex"
+          className="fixed bottom-5 right-4 z-40 hidden max-w-[calc(100vw-11rem)] items-center gap-2.5 overflow-x-auto whitespace-nowrap rounded-full border-[1.5px] border-[#6A0920]/75 bg-[#FFFDF8]/96 px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-[#4A1823] uppercase shadow-sm md:flex"
         >
           <a href="#welcome" onClick={(e) => handleAnchorClick(e, '#welcome')} className="transition hover:text-[#713B48]">Welcome</a>
           <span className="text-[#C6A169]">•</span>

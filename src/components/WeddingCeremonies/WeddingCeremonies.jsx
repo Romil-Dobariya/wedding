@@ -1,22 +1,21 @@
 import { useCallback, useRef, useState } from 'react'
-import { Sparkles } from 'lucide-react'
 import { useWeddingConfig } from '../../context/WeddingCustomizationContext'
+import { useReveal } from '../../hooks/useReveal'
+import { GoldenBellButton, InteractiveFlowerButton } from '../InteractiveRoyalAccents'
 import { CeremonyBackground } from './CeremonyBackground'
 import { CeremonyNavigation } from './CeremonyNavigation'
 import { CeremonyExperience } from './CeremonyExperience'
 import './weddingCeremonies.css'
 
-/**
- * THE CELEBRATION JOURNEY (#celebrations):
- * Switches cleanly in-place with pre-mounted crossfade layers (zero reload/decode/jump).
- */
 export function WeddingCeremonies() {
   const { config } = useWeddingConfig()
   const { celebrations, mainWedding, couple } = config
 
   const [activeIndex, setActiveIndex] = useState(0)
+  const [hasInteracted, setHasInteracted] = useState(false)
   const [overviewOpen, setOverviewOpen] = useState(false)
   const sectionRootRef = useRef(null)
+  const [revealRef, isVisible] = useReveal({ threshold: 0.08 })
 
   const activeCeremony = celebrations[activeIndex] || celebrations[0]
   const count = celebrations.length
@@ -24,16 +23,19 @@ export function WeddingCeremonies() {
   const handleSelectIndex = useCallback(
     (idx) => {
       if (!count) return
+      setHasInteracted(true)
       setActiveIndex(((idx % count) + count) % count)
     },
     [count]
   )
 
   const handlePrev = useCallback(() => {
+    setHasInteracted(true)
     setActiveIndex((prev) => (count ? (prev - 1 + count) % count : 0))
   }, [count])
 
   const handleNext = useCallback(() => {
+    setHasInteracted(true)
     setActiveIndex((prev) => (count ? (prev + 1) % count : 0))
   }, [count])
 
@@ -48,31 +50,32 @@ export function WeddingCeremonies() {
 
   return (
     <div
-      ref={sectionRootRef}
+      ref={(el) => {
+        sectionRootRef.current = el
+        revealRef.current = el
+      }}
       onKeyDown={handleKeyDown}
-      className="journey-section relative mx-auto max-w-6xl scroll-mt-4 overflow-hidden rounded-[28px] border-2 border-[#C6A46B]/75 px-3.5 py-7 text-center shadow-[0_24px_60px_rgba(89,64,79,0.12)] sm:rounded-[42px] sm:px-10 sm:py-14"
+      className={`journey-section royal-reveal relative mx-auto max-w-6xl scroll-mt-4 overflow-hidden rounded-[28px] border-2 border-[#C6A46B]/75 px-3.5 py-7 text-center shadow-[0_24px_60px_rgba(89,64,79,0.12)] sm:rounded-[42px] sm:px-10 sm:py-14 ${
+        isVisible ? 'is-visible' : ''
+      }`}
     >
-      {/* Lightweight CSS Atmosphere Backdrop */}
-      <CeremonyBackground ceremonyId={activeCeremony?.id} index={activeIndex} />
+      <CeremonyBackground ceremonyId={activeCeremony?.id} />
 
-      {/* Subtle Inner Gold Border */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-2 z-[1] rounded-[22px] border border-[#98713B]/40 sm:inset-4 sm:rounded-[34px]"
       />
 
-      {/* Compact Section Header */}
       <div className="relative z-10 mx-auto max-w-2xl">
-        <p className="inline-flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.3em] text-[#713B48] uppercase sm:text-[11px]">
-          <Sparkles className="h-3 w-3 text-[#98713B]" />
-          <span>Second Page Invitation</span>
-        </p>
+        <div className="mb-1.5 flex items-center justify-center gap-4">
+          <GoldenBellButton />
+          <h2 className="font-script text-5xl leading-none text-[#4A1823] sm:text-6xl">
+            Wedding Ceremonies
+          </h2>
+          <InteractiveFlowerButton color="#F3C969" />
+        </div>
 
-        <h2 className="mt-1 font-script text-4xl leading-none text-[#59404F] sm:mt-1.5 sm:text-6xl">
-          Wedding Ceremonies
-        </h2>
-
-        <p className="mx-auto mt-1.5 max-w-lg font-serif text-xs italic leading-snug text-[#80603C] sm:mt-2.5 sm:text-base sm:leading-relaxed">
+        <p className="mx-auto mt-2 max-w-xl font-serif text-base italic leading-relaxed text-[#6E4B1A] sm:mt-3 sm:text-xl">
           &ldquo;Every celebration tells a story. Join us as we begin our journey of love and togetherness.&rdquo;
         </p>
 
@@ -86,14 +89,13 @@ export function WeddingCeremonies() {
         </div>
       </div>
 
-      {/* Wrapped 5-Ceremony Pill Selector */}
       <CeremonyNavigation
         ceremonies={celebrations}
         activeIndex={activeIndex}
-        onSelectIndex={(idx) => handleSelectIndex(idx, false)}
+        onSelectIndex={handleSelectIndex}
+        showTapHint={!hasInteracted}
       />
 
-      {/* Interactive Celebration Stage */}
       <CeremonyExperience
         ceremonies={celebrations}
         activeIndex={activeIndex}
@@ -107,7 +109,7 @@ export function WeddingCeremonies() {
         overviewOpen={overviewOpen}
         onOpenOverview={() => setOverviewOpen(true)}
         onCloseOverview={() => setOverviewOpen(false)}
-        onSelectIndex={(idx) => handleSelectIndex(idx, false)}
+        onSelectIndex={handleSelectIndex}
         onPrev={handlePrev}
         onNext={handleNext}
       />
