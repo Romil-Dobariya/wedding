@@ -109,6 +109,8 @@ export function FloralDecorations({ pointerX, pointerY, isHovered }) {
         <div className="inv-floral-auto-breathe relative h-full w-full">
           <img
             src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+            srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
+            sizes="(max-width: 640px) 176px, 256px"
             width={900}
             height={900}
             alt=""
@@ -132,6 +134,8 @@ export function FloralDecorations({ pointerX, pointerY, isHovered }) {
         <div className="inv-floral-auto-breathe relative h-full w-full" style={{ animationDelay: '-3.5s' }}>
           <img
             src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+            srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
+            sizes="(max-width: 640px) 176px, 256px"
             width={900}
             height={900}
             alt=""

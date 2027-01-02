@@ -21,6 +21,8 @@ export function ScallopedArchFrame({ className = '', stroke = '#C6A169', showTop
       {showTopFlower && (
         <img
           src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+          srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
+          sizes="(max-width: 640px) 224px, 320px"
           width={900}
           height={900}
           alt=""
@@ -32,6 +34,8 @@ export function ScallopedArchFrame({ className = '', stroke = '#C6A169', showTop
       )}
       <img
         src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+        srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
+        sizes="(max-width: 640px) 224px, 320px"
         width={900}
         height={900}
         alt=""

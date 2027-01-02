@@ -33,7 +33,6 @@ export function InvitationCard({
     setLocalReplayCount((k) => k + 1)
   }
 
-  const introWords = couple.inviteIntro.split(' ')
   const combinedKey = `${replaySignal}-${localReplayCount}`
   const shouldAnimate = controlledExternally
     ? Boolean(externalAnimate)
@@ -46,8 +45,8 @@ export function InvitationCard({
           {/* STEP 3: Ganesha Blessings & Invitation Prose */}
           <div className="relative z-10 pt-10 sm:pt-14">
           <motion.p
-            initial={{ opacity: 0, y: 8, filter: 'drop-shadow(0 0 10px rgba(152,113,59,0.5))' }}
-            animate={{ opacity: 1, y: 0, filter: 'drop-shadow(0 0 0px rgba(152,113,59,0))' }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, delay: 0.08, ease: LUXURY_EASE }}
             className="text-xs font-semibold tracking-[0.26em] text-[#98713B] sm:text-[13px]"
           >
@@ -63,23 +62,14 @@ export function InvitationCard({
             {couple.shloka}
           </motion.p>
 
-          <p className="mx-auto mt-4 max-w-sm font-serif text-[15px] leading-relaxed text-[#59404F] sm:max-w-md sm:text-lg">
-            {introWords.map((word, idx) => (
-              <motion.span
-                key={`${word}-${idx}`}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.24,
-                  delay: 0.18 + Math.min(idx * 0.012, 0.15),
-                  ease: LUXURY_EASE,
-                }}
-                className="mr-[0.28em] inline-block"
-              >
-                {word}
-              </motion.span>
-            ))}
-          </p>
+          <motion.p
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.48, delay: 0.2, ease: LUXURY_EASE }}
+            className="mx-auto mt-4 max-w-sm font-serif text-[15px] leading-relaxed text-[#59404F] sm:max-w-md sm:text-lg"
+          >
+            {couple.inviteIntro}
+          </motion.p>
           </div>
 
           {/* STEP 4: Calligraphic Handwriting Couple Names */}

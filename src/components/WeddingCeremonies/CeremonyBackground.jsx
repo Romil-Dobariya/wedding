@@ -41,6 +41,8 @@ export const CeremonyBackground = memo(function CeremonyBackground({ ceremonyId 
       {/* Delicate Watercolor Corner Roses */}
       <img
         src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+        srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
+        sizes="(max-width: 640px) 160px, 224px"
         width={900}
         height={900}
         alt=""
@@ -50,6 +52,8 @@ export const CeremonyBackground = memo(function CeremonyBackground({ ceremonyId 
       />
       <img
         src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+        srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
+        sizes="(max-width: 640px) 160px, 224px"
         width={900}
         height={900}
         alt=""

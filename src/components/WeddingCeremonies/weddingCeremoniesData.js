@@ -3,6 +3,7 @@ export const CEREMONY_JOURNEY_THEMES = {
     chapter: '01',
     shortName: 'Haldi',
     photo: `${import.meta.env.BASE_URL}images/haldi.webp`,
+    photoSrcSet: `${import.meta.env.BASE_URL}images/haldi-sm.webp 374w, ${import.meta.env.BASE_URL}images/haldi.webp 683w`,
     caption: 'Warm morning sunlight, auspicious turmeric blessings & marigold showers',
     imageCrop: 'object-[50%_32%]',
     atmosphereBg:
@@ -16,6 +17,7 @@ export const CEREMONY_JOURNEY_THEMES = {
     chapter: '02',
     shortName: 'Mehendi',
     photo: `${import.meta.env.BASE_URL}images/mehendi-hands.webp`,
+    photoSrcSet: `${import.meta.env.BASE_URL}images/mehendi-hands-sm.webp 640w, ${import.meta.env.BASE_URL}images/mehendi-hands.webp 1200w`,
     caption: 'Delicate henna artistry, rosewater breeze & garden melodies at dusk',
     imageCrop: 'object-center',
     atmosphereBg:
@@ -29,6 +31,7 @@ export const CEREMONY_JOURNEY_THEMES = {
     chapter: '03',
     shortName: 'Raas Garba',
     photo: `${import.meta.env.BASE_URL}images/raas-garba.webp`,
+    photoSrcSet: `${import.meta.env.BASE_URL}images/raas-garba-sm.webp 640w, ${import.meta.env.BASE_URL}images/raas-garba.webp 1024w`,
     caption: 'Starlit courtyard chandeliers, family performances & joyful rhythm',
     imageCrop: 'object-center',
     atmosphereBg:
@@ -42,6 +45,7 @@ export const CEREMONY_JOURNEY_THEMES = {
     chapter: '04',
     shortName: 'Wedding',
     photo: `${import.meta.env.BASE_URL}images/wedding-couple.webp`,
+    photoSrcSet: `${import.meta.env.BASE_URL}images/wedding-couple-sm.webp 373w, ${import.meta.env.BASE_URL}images/wedding-couple.webp 800w`,
     caption: 'Sacred Saat Pheras beneath the floral mandap with family blessings',
     imageCrop: 'object-[50%_82%]',
     atmosphereBg:

@@ -41,7 +41,7 @@ export function FloatingPetals({ active = true }) {
             '--petal-end-rot': petal.endRot,
           }}
         >
-          <svg viewBox="0 0 24 18" className="h-full w-full drop-shadow-[0_2px_4px_rgba(113,59,72,0.12)]" fill="none">
+          <svg viewBox="0 0 24 18" className="h-full w-full" fill="none">
             <path
               d="M2 10 C6 2, 17 1, 22 7 C19 14, 9 17, 2 10 Z"
               fill={petal.color}

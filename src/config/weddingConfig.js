@@ -101,24 +101,28 @@ export const WEDDING_CONFIG = {
     {
       id: 1,
       src: `${import.meta.env.BASE_URL}images/wedding-couple.webp`,
+      srcSet: `${import.meta.env.BASE_URL}images/wedding-couple-sm.webp 373w, ${import.meta.env.BASE_URL}images/wedding-couple.webp 800w`,
       caption: 'Hand in Hand, Forever',
       objectPosition: '50% 48%',
     },
     {
       id: 2,
       src: `${import.meta.env.BASE_URL}images/couple2.webp`,
+      srcSet: `${import.meta.env.BASE_URL}images/couple2-sm.webp 373w, ${import.meta.env.BASE_URL}images/couple2.webp 800w`,
       caption: 'Side by Side, Heart to Heart',
       objectPosition: '50% 34%',
     },
     {
       id: 3,
       src: `${import.meta.env.BASE_URL}images/couple.webp`,
+      srcSet: `${import.meta.env.BASE_URL}images/couple-sm.webp 373w, ${import.meta.env.BASE_URL}images/couple.webp 800w`,
       caption: 'Two Souls, One Forever',
       objectPosition: '50% 28%',
     },
     {
       id: 4,
       src: `${import.meta.env.BASE_URL}images/mehendi-hands.webp`,
+      srcSet: `${import.meta.env.BASE_URL}images/mehendi-hands-sm.webp 640w, ${import.meta.env.BASE_URL}images/mehendi-hands.webp 1200w`,
       caption: 'Promises in Bloom',
       objectPosition: '50% 54%',
     },

@@ -60,7 +60,7 @@ export function playRoyalScrollOpen(refs, { reducedMotion = false, onRevealCard,
     .to(
       [topRod, bottomRod],
       {
-        filter: 'drop-shadow(0 12px 18px rgba(152, 113, 59, 0.42)) brightness(1.06)',
+        scale: 1.005,
         duration: 0.18,
         ease: 'power2.out',
       },
@@ -302,7 +302,7 @@ export function playRoyalScrollRewind(refs, { reducedMotion = false, onCardHidde
       {
         rotateX: 0,
         y: 0,
-        filter: 'drop-shadow(0 8px 14px rgba(78, 52, 18, 0.24)) brightness(1)',
+        scale: 1,
         duration: 0.45,
         ease: 'power2.inOut',
       },
@@ -322,7 +322,7 @@ export function playRoyalScrollRewind(refs, { reducedMotion = false, onCardHidde
       {
         rotateX: 0,
         y: 0,
-        filter: 'drop-shadow(0 8px 14px rgba(78, 52, 18, 0.24)) brightness(1)',
+        scale: 1,
         duration: 0.48,
         ease: 'power2.inOut',
       },

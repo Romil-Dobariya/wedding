@@ -27,21 +27,19 @@
 .royal-rod-fluting {
   background-image: repeating-linear-gradient(
     -52deg,
-    rgba(255, 250, 232, 0.32) 0px,
-    rgba(255, 250, 232, 0.32) 2px,
-    rgba(110, 74, 28, 0.36) 2px,
-    rgba(110, 74, 28, 0.36) 4.5px,
+    rgba(255, 250, 232, 0.22) 0px,
+    rgba(255, 250, 232, 0.22) 2px,
+    rgba(110, 74, 28, 0.24) 2px,
+    rgba(110, 74, 28, 0.24) 4.5px,
     transparent 4.5px,
     transparent 11px
   );
-  mix-blend-mode: soft-light;
 }
 
 /* Carved Mughal trellis & lotus filigree etched directly into the cylindrical roller surface */
 .royal-rod-engraving {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg fill='none' stroke='%23593B16' stroke-width='1'%3E%3Cpath d='M18 2 L34 18 L18 34 L2 18 Z' opacity='0.6'/%3E%3Ccircle cx='18' cy='18' r='5.5' opacity='0.65'/%3E%3Ccircle cx='18' cy='18' r='1.8' fill='%23FFF5D8' stroke='none' opacity='0.75'/%3E%3Cpath d='M0 18 Q9 11 18 18 Q27 25 36 18' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 28px 28px;
-  mix-blend-mode: multiply;
 }
 
 /* Inlaid ruby-burgundy & antique-gold collar rings seated on the roller shaft */

@@ -95,6 +95,8 @@ export function CeremonyVisual({ ceremonies = [], activeIndex = 0, onPrev, onNex
                     if (el) imgRefs.current[evt.id] = el
                   }}
                   src={theme.photo}
+                  srcSet={theme.photoSrcSet}
+                  sizes="(max-width: 640px) 300px, (max-width: 1024px) 375px, 430px"
                   alt={`${evt.name} — ${theme.caption}`}
                   width={1024}
                   height={1024}

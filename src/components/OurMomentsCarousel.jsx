@@ -128,6 +128,8 @@ function AlbumLeafPage({
             <img
               ref={imgRefCallback}
               src={moment.src}
+              srcSet={moment.srcSet}
+              sizes="(max-width: 640px) 320px, 520px"
               alt={moment.caption}
               width={800}
               height={1200}
@@ -533,6 +535,8 @@ export function OurMomentsCarousel() {
         {/* Top-Left & Bottom-Right Transparent Watercolor Ivory Roses */}
         <img
           src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+          srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
+          sizes="(max-width: 640px) 224px, 320px"
           width={900}
           height={900}
           alt=""
@@ -543,6 +547,8 @@ export function OurMomentsCarousel() {
         />
         <img
           src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+          srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
+          sizes="(max-width: 640px) 224px, 320px"
           width={900}
           height={900}
           alt=""

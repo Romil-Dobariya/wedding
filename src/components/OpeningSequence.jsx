@@ -280,6 +280,8 @@ function ViewportWatercolorRoses({ animateStart }) {
       {/* Top-Left Real Watercolor Ivory Rose Bouquet — Optimized Transparent WebP */}
       <motion.img
         src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+        srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
+        sizes="(max-width: 640px) 224px, 500px"
         width={900}
         height={900}
         alt=""
@@ -294,6 +296,8 @@ function ViewportWatercolorRoses({ animateStart }) {
       {/* Bottom-Right Real Watercolor Ivory Rose Bouquet — Optimized Transparent WebP */}
       <motion.img
         src={`${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp`}
+        srcSet={`${import.meta.env.BASE_URL}images/watercolor-rose-corner-sm.webp 480w, ${import.meta.env.BASE_URL}images/watercolor-rose-corner.webp 900w`}
+        sizes="(max-width: 640px) 224px, 500px"
         width={900}
         height={900}
         alt=""
